@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="59649d5ed4c943ecbbfde4fd4d742996" Name="Diagram1">
+        <EntityTypeShape EntityType="BD_TCModel.RFID_ALMACEN" Width="1.5" PointX="11" PointY="1.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_ARTICULO" Width="1.5" PointX="3" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_ARTICULO_EPC" Width="1.5" PointX="5.25" PointY="5.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_CAJA" Width="1.5" PointX="3" PointY="12.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_CAJA_ARTICULO" Width="1.5" PointX="5.25" PointY="9.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_CUARENTENA" Width="1.5" PointX="0.5" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_ESPERADO" Width="1.5" PointX="13" PointY="15.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_ESPERADOS_PALLET" Width="1.5" PointX="13" PointY="19" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_FOLIO_LECTURAS" Width="1.5" PointX="10.75" PointY="15.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_INSTALACION" Width="1.5" PointX="8.75" PointY="1.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_LECTOR" Width="1.5" PointX="13.25" PointY="6" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_LECTURAS" Width="1.5" PointX="5.25" PointY="17.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_LECTURAS_AG" Width="2.125" PointX="7.75" PointY="17.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_LECTURAS_PALLET" Width="1.5" PointX="2.875" PointY="17.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_MAPA" Width="1.5" PointX="15.5" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_PALLET" Width="1.5" PointX="6" PointY="1.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_PALLET_ARTICULO" Width="1.5" PointX="8.25" PointY="7" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_PALLET_CAJA" Width="1.5" PointX="8.25" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_TID" Width="1.5" PointX="5.125" PointY="13.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_TIPO_ORDENAMIENTO" Width="1.5" PointX="0.75" PointY="7.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.RFID_ZONA" Width="1.5" PointX="13.25" PointY="1.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.SEG_LICENCIAS" Width="1.5" PointX="17.5" PointY="11" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.SEG_LogInicioSesion" Width="1.5" PointX="15.75" PointY="14.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.SEG_PERMISOS" Width="1.5" PointX="10.75" PointY="11.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.SEG_ROLES" Width="1.5" PointX="13" PointY="11.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="BD_TCModel.SEG_USUARIOS" Width="1.5" PointX="15.25" PointY="11" IsExpanded="true" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_ALMA__INS_C__267ABA7A" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_ALMA__INS_C__70DDC3D8" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_ZONA__29572725" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_ZONA__7E37BEF6" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK_Mapa_ALM" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_ARTI__ART_C__72C60C4A" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_ARTI__TOR_C__71D1E811" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_CAJA__ART_C__73BA3083" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_PALL__ART_C__2CF2ADDF" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK_RFID_TID_RFID_ARTICULO" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_CAJA__CAJ_C__74AE54BC" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_PALL__CAJ_C__7B5B524B" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_ESPE__FOL_F__556C4A3B" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_ESPE__FOL_F__2739D489" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK_Mapa_INS" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK_Mapa_MAC" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK_Mapa_ZON" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_PALL__PAL_C__38EE7070" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__RFID_PALL__PAL_C__7C4F7684" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.FK__SEG_LICEN__LIC_U__2E3BD7D3" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.SEG_ROLESPERMISOS" ManuallyRouted="false" />
+        <AssociationConnector Association="BD_TCModel.SEG_USUARIOSROLES" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

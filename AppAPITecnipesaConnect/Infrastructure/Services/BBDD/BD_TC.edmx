@@ -1,0 +1,2085 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="BD_TCModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="RFID_ALMACEN">
+          <Key>
+            <PropertyRef Name="INS_Clave" />
+            <PropertyRef Name="ALM_Clave" />
+          </Key>
+          <Property Name="INS_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ALM_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ALM_Descripcion" Type="nvarchar" MaxLength="300" Nullable="false" />
+          <Property Name="ALM_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="ALM_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="ALM_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="ALM_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_ARTICULO">
+          <Key>
+            <PropertyRef Name="ART_Clave" />
+          </Key>
+          <Property Name="ART_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="ART_Descripcion" Type="nvarchar" MaxLength="300" Nullable="false" />
+          <Property Name="ART_Imagen" Type="nvarchar" MaxLength="120" />
+          <Property Name="ART_TipoIdentificacion" Type="nvarchar" MaxLength="3" Nullable="false" />
+          <Property Name="TOR_Clave" Type="nvarchar" MaxLength="2" Nullable="false" />
+          <Property Name="ART_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="ART_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="ART_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="ART_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_ARTICULO_EPC">
+          <Key>
+            <PropertyRef Name="EPC_EPC" />
+          </Key>
+          <Property Name="ART_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="EPC_EPC" Type="nvarchar" MaxLength="32" Nullable="false" />
+          <Property Name="EPC_LOTE" Type="nvarchar" MaxLength="35" />
+          <Property Name="EPC_Fec_Caducidad" Type="datetime" />
+          <Property Name="EPC_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="EPC_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="EPC_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="EPC_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_CAJA">
+          <Key>
+            <PropertyRef Name="CAJ_Clave" />
+          </Key>
+          <Property Name="CAJ_Clave" Type="nvarchar" MaxLength="15" Nullable="false" />
+          <Property Name="CAJ_Descripcion" Type="nvarchar" MaxLength="300" Nullable="false" />
+          <Property Name="CAJ_TipoIdentificacion" Type="nvarchar" MaxLength="3" Nullable="false" />
+          <Property Name="CAJ_EPC" Type="nvarchar" MaxLength="32" />
+          <Property Name="CAJ_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="CAJ_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="CAJ_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="CAJ_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_CAJA_ARTICULO">
+          <Key>
+            <PropertyRef Name="CAJ_Clave" />
+            <PropertyRef Name="ART_Clave" />
+          </Key>
+          <Property Name="CAJ_Clave" Type="nvarchar" MaxLength="15" Nullable="false" />
+          <Property Name="ART_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="RCA_Cantidad" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+          <Property Name="RCA_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="RCA_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="RCA_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="RCA_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_CUARENTENA">
+          <Key>
+            <PropertyRef Name="CUA_Asignado" />
+            <PropertyRef Name="CUA_FecInicio" />
+          </Key>
+          <Property Name="CUA_Asignado" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="CUA_FecInicio" Type="datetime" Nullable="false" />
+          <Property Name="CUA_FecFin" Type="datetime" />
+          <Property Name="CUA_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="CUA_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="CUA_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="CUA_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_ESPERADO">
+          <Key>
+            <PropertyRef Name="ESP_Id" />
+          </Key>
+          <Property Name="ESP_Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FOL_Folio" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="ESP_Producto" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="ESP_Cantidad" Type="int" Nullable="false" />
+          <Property Name="ESP_NS" Type="nvarchar" MaxLength="32" />
+          <Property Name="ESP_LO" Type="nvarchar" MaxLength="35" />
+          <Property Name="ESP_FC" Type="datetime" />
+          <Property Name="ESP_IDE" Type="nvarchar" MaxLength="32" />
+          <Property Name="ESP_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="ESP_Dato2" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="RFID_ESPERADOS_PALLET">
+          <Key>
+            <PropertyRef Name="ESPP_Id" />
+          </Key>
+          <Property Name="ESPP_Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FOL_Folio" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="ESPP_Cantidad" Type="int" Nullable="false" />
+          <Property Name="ESPP_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_FOLIO_LECTURAS">
+          <Key>
+            <PropertyRef Name="FOL_Folio" />
+          </Key>
+          <Property Name="FOL_Folio" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="FOL_CampoLibre" Type="nvarchar" MaxLength="200" />
+          <Property Name="FOL_TipoProceso" Type="int" Nullable="false" />
+          <Property Name="FOL_Sentido" Type="bit" Nullable="false" />
+          <Property Name="FOL_ControlBaliza" Type="bit" Nullable="false" />
+          <Property Name="FOL_Match" Type="bit" Nullable="false" />
+          <Property Name="FOL_Trazabilidad" Type="bit" Nullable="false" />
+          <Property Name="FOL_Validador" Type="bit" Nullable="false" />
+          <Property Name="FOL_FiltroPallet" Type="bit" Nullable="false" />
+          <Property Name="FOL_Estatus" Type="int" Nullable="false" />
+          <Property Name="FOL_FechaInicio" Type="datetime" Nullable="false" />
+          <Property Name="FOL_FechaFin" Type="datetime" />
+          <Property Name="INS_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ALM_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ZON_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="USU_Clave_Inicio" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="USU_Clave_Fin" Type="nvarchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="RFID_INSTALACION">
+          <Key>
+            <PropertyRef Name="INS_Clave" />
+          </Key>
+          <Property Name="INS_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="INS_Descripcion" Type="nvarchar" MaxLength="300" Nullable="false" />
+          <Property Name="INS_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="INS_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="INS_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="INS_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_LECTOR">
+          <Key>
+            <PropertyRef Name="LEC_MAC" />
+          </Key>
+          <Property Name="LEC_MAC" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="LEC_NumeroSerie" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="LEC_HostName" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="LEC_NumPuertos" Type="int" />
+          <Property Name="LEC_LicenciaFab" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="LEC_Modular" Type="bit" />
+          <Property Name="LEC_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="LEC_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="LEC_EndPoint" Type="nvarchar" MaxLength="300" />
+          <Property Name="LEC_EndPoint_sdk" Type="nvarchar" MaxLength="300" />
+          <Property Name="LEC_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="LEC_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_LECTURAS">
+          <Key>
+            <PropertyRef Name="LEC_Id" />
+          </Key>
+          <Property Name="LEC_Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LEC_Tid" Type="nvarchar" MaxLength="32" Nullable="false" />
+          <Property Name="LEC_Mac" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="LEC_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="LEC_FechaFin" Type="datetime" Nullable="false" />
+          <Property Name="LEC_Epc" Type="nvarchar" MaxLength="32" Nullable="false" />
+          <Property Name="LEC_Type" Type="nvarchar" MaxLength="20" />
+          <Property Name="LEC_FirstSeenSector" Type="int" />
+          <Property Name="LEC_LastSeenSector" Type="int" />
+          <Property Name="LEC_Puerto" Type="int" />
+          <Property Name="LEC_Folio" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="LEC_Cantidad" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_LECTURAS_AG">
+          <Key>
+            <PropertyRef Name="LAG_ID" />
+          </Key>
+          <Property Name="LAG_ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LAG_articuloclave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="LAG_descripcion" Type="nvarchar" MaxLength="300" />
+          <Property Name="LAG_cantidad" Type="int" Nullable="false" />
+          <Property Name="LAG_fechar" Type="datetime" />
+          <Property Name="LAG_ns" Type="nvarchar" MaxLength="32" />
+          <Property Name="LAG_lote" Type="nvarchar" MaxLength="35" />
+          <Property Name="LAG_fechacaducidad" Type="datetime" />
+          <Property Name="LAG_es" Type="nvarchar" MaxLength="15" />
+          <Property Name="LAG_instalacion" Type="nvarchar" MaxLength="200" />
+          <Property Name="LAG_almacen" Type="nvarchar" MaxLength="200" />
+          <Property Name="LAG_zona" Type="nvarchar" MaxLength="200" />
+          <Property Name="LAG_identificador" Type="nvarchar" MaxLength="32" />
+          <Property Name="LAG_MacAddress" Type="nvarchar" MaxLength="32" />
+          <Property Name="LAG_combinado" Type="nvarchar" MaxLength="300" />
+          <Property Name="LAG_usuario" Type="nvarchar" MaxLength="50" />
+          <Property Name="LAG_Folio" Type="nvarchar" MaxLength="20" />
+          <Property Name="LAG_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="LAG_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="LAG_Dato3" Type="nvarchar" MaxLength="100" />
+          <Property Name="LAG_Dato4" Type="nvarchar" MaxLength="100" />
+          <Property Name="LAG_epc" Type="nvarchar" MaxLength="32" />
+        </EntityType>
+        <EntityType Name="RFID_LECTURAS_PALLET">
+          <Key>
+            <PropertyRef Name="RLP_Id" />
+          </Key>
+          <Property Name="RLP_Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RLP_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="RLP_Descripcion" Type="nvarchar" MaxLength="300" />
+          <Property Name="RLP_Identificador" Type="nvarchar" MaxLength="32" Nullable="false" />
+          <Property Name="RLP_IdLectura" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="RLP_Cantidad" Type="int" Nullable="false" />
+          <Property Name="RLP_Sentido" Type="nvarchar" MaxLength="15" />
+          <Property Name="RLP_Instalacion" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="RLP_Almacen" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="RLP_Zona" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="RLP_Usuario" Type="nvarchar" MaxLength="50" />
+          <Property Name="RLP_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="RLP_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="RLP_Dato2" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="RFID_MAPA">
+          <Key>
+            <PropertyRef Name="MAP_Id" />
+          </Key>
+          <Property Name="MAP_Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="INS_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ALM_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ZON_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="LEC_MAC" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="LEC_IdPuerto" Type="int" Nullable="false" />
+          <Property Name="MAP_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="MAP_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="MAP_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="MAP_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_PALLET">
+          <Key>
+            <PropertyRef Name="PAL_Clave" />
+          </Key>
+          <Property Name="PAL_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="PAL_Descripcion" Type="nvarchar" MaxLength="300" />
+          <Property Name="PAL_TipoIdentificacion" Type="nvarchar" MaxLength="3" />
+          <Property Name="PAL_EPC" Type="nvarchar" MaxLength="32" Nullable="false" />
+          <Property Name="PAL_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="PAL_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="PAL_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="PAL_Estatus" Type="char" MaxLength="1" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="RFID_PALLET_ARTICULO">
+          <Key>
+            <PropertyRef Name="RPA_Id" />
+          </Key>
+          <Property Name="RPA_Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="PAL_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="ART_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="TOR_Clave" Type="nvarchar" MaxLength="2" Nullable="false" />
+          <Property Name="RPA_Lote" Type="nvarchar" MaxLength="35" />
+          <Property Name="RPA_Fec_Caducidad" Type="datetime" />
+          <Property Name="RPA_NumSerie" Type="nvarchar" MaxLength="32" />
+          <Property Name="RPA_Cantidad" Type="int" />
+          <Property Name="RPA_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="RPA_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="RPA_FechaRegistro" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_PALLET_CAJA">
+          <Key>
+            <PropertyRef Name="PAL_Clave" />
+            <PropertyRef Name="CAJ_Clave" />
+          </Key>
+          <Property Name="PAL_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="CAJ_Clave" Type="nvarchar" MaxLength="15" Nullable="false" />
+          <Property Name="RPC_Cantidad" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+          <Property Name="RPC_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="RPC_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="RPC_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="RPC_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_TID">
+          <Key>
+            <PropertyRef Name="TID_Clave" />
+          </Key>
+          <Property Name="TID_Clave" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="TID_Asignado" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="TID_NumSerie" Type="nvarchar" MaxLength="32" Nullable="false" />
+          <Property Name="TID_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="TID_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="TID_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="TID_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_TIPO_ORDENAMIENTO">
+          <Key>
+            <PropertyRef Name="TOR_Clave" />
+          </Key>
+          <Property Name="TOR_Clave" Type="nvarchar" MaxLength="2" Nullable="false" />
+          <Property Name="TOR_Descripcion" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="TOR_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="TOR_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="TOR_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_ZONA">
+          <Key>
+            <PropertyRef Name="INS_Clave" />
+            <PropertyRef Name="ALM_Clave" />
+            <PropertyRef Name="ZON_Clave" />
+          </Key>
+          <Property Name="INS_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ALM_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ZON_Clave" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ZON_Descripcion" Type="nvarchar" MaxLength="300" Nullable="false" />
+          <Property Name="ZON_Dato1" Type="nvarchar" MaxLength="100" />
+          <Property Name="ZON_Dato2" Type="nvarchar" MaxLength="100" />
+          <Property Name="ZON_FechaRegistro" Type="datetime" Nullable="false" />
+          <Property Name="ZON_Estatus" Type="char" MaxLength="1" Nullable="false" />
+          <Property Name="USU_Clave" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SEG_LICENCIAS">
+          <Key>
+            <PropertyRef Name="LIC_LicenciaID" />
+          </Key>
+          <Property Name="LIC_LicenciaID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LIC_UsuarioID" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="LIC_ClaveLicencia" Type="nvarchar" MaxLength="300" Nullable="false" />
+          <Property Name="LIC_TipoLicencia" Type="nvarchar" MaxLength="50" />
+          <Property Name="LIC_Activa" Type="bit" Nullable="false" />
+          <Property Name="LIC_FechaCreacion" Type="datetime" Nullable="false" />
+          <Property Name="LIC_UltimaActualizacion" Type="datetime" />
+        </EntityType>
+        <EntityType Name="SEG_LogInicioSesion">
+          <Key>
+            <PropertyRef Name="LOG_LogID" />
+          </Key>
+          <Property Name="LOG_LogID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LOG_UsuarioID" Type="nvarchar" MaxLength="100" />
+          <Property Name="LOG_DireccionIP" Type="nvarchar" MaxLength="50" />
+          <Property Name="LOG_FechaInicioSesion" Type="datetime" Nullable="false" />
+          <Property Name="LOG_Exitoso" Type="bit" Nullable="false" />
+          <Property Name="LOG_MensajeError" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="SEG_PERMISOS">
+          <Key>
+            <PropertyRef Name="PER_PermisoID" />
+          </Key>
+          <Property Name="PER_PermisoID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="PER_NombrePermiso" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="PER_Descripcion" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="SEG_ROLES">
+          <Key>
+            <PropertyRef Name="ROL_RolID" />
+          </Key>
+          <Property Name="ROL_RolID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ROL_NombreRol" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="ROL_Descripcion" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="SEG_ROLESPERMISOS">
+          <Key>
+            <PropertyRef Name="RP_RolID" />
+            <PropertyRef Name="RP_PermisoID" />
+          </Key>
+          <Property Name="RP_RolID" Type="int" Nullable="false" />
+          <Property Name="RP_PermisoID" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SEG_USUARIOS">
+          <Key>
+            <PropertyRef Name="USU_UsuarioID" />
+          </Key>
+          <Property Name="USU_UsuarioID" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="USU_NombreUsuario" Type="nvarchar" MaxLength="300" Nullable="false" />
+          <Property Name="USU_ContraseñaHash" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="USU_Activo" Type="bit" Nullable="false" />
+          <Property Name="USU_FechaCreacion" Type="datetime" Nullable="false" />
+          <Property Name="USU_UltimaActualizacion" Type="datetime" />
+        </EntityType>
+        <EntityType Name="SEG_USUARIOSROLES">
+          <Key>
+            <PropertyRef Name="UR_UsuarioID" />
+            <PropertyRef Name="UR_RolID" />
+          </Key>
+          <Property Name="UR_UsuarioID" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="UR_RolID" Type="int" Nullable="false" />
+        </EntityType>
+        <Association Name="FK__RFID_ALMA__INS_C__267ABA7A">
+          <End Role="RFID_INSTALACION" Type="Self.RFID_INSTALACION" Multiplicity="1" />
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_INSTALACION">
+              <PropertyRef Name="INS_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ALMA__INS_C__70DDC3D8">
+          <End Role="RFID_INSTALACION" Type="Self.RFID_INSTALACION" Multiplicity="1" />
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_INSTALACION">
+              <PropertyRef Name="INS_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ARTI__ART_C__72C60C4A">
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="1" />
+          <End Role="RFID_ARTICULO_EPC" Type="Self.RFID_ARTICULO_EPC" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ARTICULO_EPC">
+              <PropertyRef Name="ART_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ARTI__TOR_C__71D1E811">
+          <End Role="RFID_TIPO_ORDENAMIENTO" Type="Self.RFID_TIPO_ORDENAMIENTO" Multiplicity="1" />
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_TIPO_ORDENAMIENTO">
+              <PropertyRef Name="TOR_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ARTICULO">
+              <PropertyRef Name="TOR_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_CAJA__ART_C__73BA3083">
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="1" />
+          <End Role="RFID_CAJA_ARTICULO" Type="Self.RFID_CAJA_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Principal>
+            <Dependent Role="RFID_CAJA_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_CAJA__CAJ_C__74AE54BC">
+          <End Role="RFID_CAJA" Type="Self.RFID_CAJA" Multiplicity="1" />
+          <End Role="RFID_CAJA_ARTICULO" Type="Self.RFID_CAJA_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_CAJA">
+              <PropertyRef Name="CAJ_Clave" />
+            </Principal>
+            <Dependent Role="RFID_CAJA_ARTICULO">
+              <PropertyRef Name="CAJ_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ESPE__FOL_F__2739D489">
+          <End Role="RFID_FOLIO_LECTURAS" Type="Self.RFID_FOLIO_LECTURAS" Multiplicity="1" />
+          <End Role="RFID_ESPERADOS_PALLET" Type="Self.RFID_ESPERADOS_PALLET" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_FOLIO_LECTURAS">
+              <PropertyRef Name="FOL_Folio" />
+            </Principal>
+            <Dependent Role="RFID_ESPERADOS_PALLET">
+              <PropertyRef Name="FOL_Folio" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ESPE__FOL_F__556C4A3B">
+          <End Role="RFID_FOLIO_LECTURAS" Type="Self.RFID_FOLIO_LECTURAS" Multiplicity="1" />
+          <End Role="RFID_ESPERADO" Type="Self.RFID_ESPERADO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_FOLIO_LECTURAS">
+              <PropertyRef Name="FOL_Folio" />
+            </Principal>
+            <Dependent Role="RFID_ESPERADO">
+              <PropertyRef Name="FOL_Folio" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_PALL__ART_C__2CF2ADDF">
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="1" />
+          <End Role="RFID_PALLET_ARTICULO" Type="Self.RFID_PALLET_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Principal>
+            <Dependent Role="RFID_PALLET_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_PALL__CAJ_C__7B5B524B">
+          <End Role="RFID_CAJA" Type="Self.RFID_CAJA" Multiplicity="1" />
+          <End Role="RFID_PALLET_CAJA" Type="Self.RFID_PALLET_CAJA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_CAJA">
+              <PropertyRef Name="CAJ_Clave" />
+            </Principal>
+            <Dependent Role="RFID_PALLET_CAJA">
+              <PropertyRef Name="CAJ_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_PALL__PAL_C__38EE7070">
+          <End Role="RFID_PALLET" Type="Self.RFID_PALLET" Multiplicity="1" />
+          <End Role="RFID_PALLET_ARTICULO" Type="Self.RFID_PALLET_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_PALLET">
+              <PropertyRef Name="PAL_Clave" />
+            </Principal>
+            <Dependent Role="RFID_PALLET_ARTICULO">
+              <PropertyRef Name="PAL_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_PALL__PAL_C__7C4F7684">
+          <End Role="RFID_PALLET" Type="Self.RFID_PALLET" Multiplicity="1" />
+          <End Role="RFID_PALLET_CAJA" Type="Self.RFID_PALLET_CAJA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_PALLET">
+              <PropertyRef Name="PAL_Clave" />
+            </Principal>
+            <Dependent Role="RFID_PALLET_CAJA">
+              <PropertyRef Name="PAL_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ZONA__29572725">
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="1" />
+          <End Role="RFID_ZONA" Type="Self.RFID_ZONA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ZONA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ZONA__7E37BEF6">
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="1" />
+          <End Role="RFID_ZONA" Type="Self.RFID_ZONA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ZONA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SEG_LICEN__LIC_U__2E3BD7D3">
+          <End Role="SEG_USUARIOS" Type="Self.SEG_USUARIOS" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="SEG_LICENCIAS" Type="Self.SEG_LICENCIAS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="SEG_USUARIOS">
+              <PropertyRef Name="USU_UsuarioID" />
+            </Principal>
+            <Dependent Role="SEG_LICENCIAS">
+              <PropertyRef Name="LIC_UsuarioID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SEG_ROLES__RP_Pe__339FAB6E">
+          <End Role="SEG_PERMISOS" Type="Self.SEG_PERMISOS" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="SEG_ROLESPERMISOS" Type="Self.SEG_ROLESPERMISOS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="SEG_PERMISOS">
+              <PropertyRef Name="PER_PermisoID" />
+            </Principal>
+            <Dependent Role="SEG_ROLESPERMISOS">
+              <PropertyRef Name="RP_PermisoID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SEG_ROLES__RP_Ro__3493CFA7">
+          <End Role="SEG_ROLES" Type="Self.SEG_ROLES" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="SEG_ROLESPERMISOS" Type="Self.SEG_ROLESPERMISOS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="SEG_ROLES">
+              <PropertyRef Name="ROL_RolID" />
+            </Principal>
+            <Dependent Role="SEG_ROLESPERMISOS">
+              <PropertyRef Name="RP_RolID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SEG_USUAR__UR_Ro__24B26D99">
+          <End Role="SEG_ROLES" Type="Self.SEG_ROLES" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="SEG_USUARIOSROLES" Type="Self.SEG_USUARIOSROLES" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="SEG_ROLES">
+              <PropertyRef Name="ROL_RolID" />
+            </Principal>
+            <Dependent Role="SEG_USUARIOSROLES">
+              <PropertyRef Name="UR_RolID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SEG_USUAR__UR_Us__23BE4960">
+          <End Role="SEG_USUARIOS" Type="Self.SEG_USUARIOS" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="SEG_USUARIOSROLES" Type="Self.SEG_USUARIOSROLES" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="SEG_USUARIOS">
+              <PropertyRef Name="USU_UsuarioID" />
+            </Principal>
+            <Dependent Role="SEG_USUARIOSROLES">
+              <PropertyRef Name="UR_UsuarioID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Mapa_ALM">
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="RFID_MAPA" Type="Self.RFID_MAPA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Principal>
+            <Dependent Role="RFID_MAPA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Mapa_INS">
+          <End Role="RFID_INSTALACION" Type="Self.RFID_INSTALACION" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="RFID_MAPA" Type="Self.RFID_MAPA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_INSTALACION">
+              <PropertyRef Name="INS_Clave" />
+            </Principal>
+            <Dependent Role="RFID_MAPA">
+              <PropertyRef Name="INS_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Mapa_MAC">
+          <End Role="RFID_LECTOR" Type="Self.RFID_LECTOR" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="RFID_MAPA" Type="Self.RFID_MAPA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_LECTOR">
+              <PropertyRef Name="LEC_MAC" />
+            </Principal>
+            <Dependent Role="RFID_MAPA">
+              <PropertyRef Name="LEC_MAC" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Mapa_ZON">
+          <End Role="RFID_ZONA" Type="Self.RFID_ZONA" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="RFID_MAPA" Type="Self.RFID_MAPA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ZONA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+              <PropertyRef Name="ZON_Clave" />
+            </Principal>
+            <Dependent Role="RFID_MAPA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+              <PropertyRef Name="ZON_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RFID_TID_RFID_ARTICULO">
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="1" />
+          <End Role="RFID_TID" Type="Self.RFID_TID" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Principal>
+            <Dependent Role="RFID_TID">
+              <PropertyRef Name="TID_Asignado" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="BD_TCModelStoreContainer">
+          <EntitySet Name="RFID_ALMACEN" EntityType="Self.RFID_ALMACEN" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_ARTICULO" EntityType="Self.RFID_ARTICULO" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_ARTICULO_EPC" EntityType="Self.RFID_ARTICULO_EPC" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_CAJA" EntityType="Self.RFID_CAJA" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_CAJA_ARTICULO" EntityType="Self.RFID_CAJA_ARTICULO" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_CUARENTENA" EntityType="Self.RFID_CUARENTENA" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_ESPERADO" EntityType="Self.RFID_ESPERADO" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_ESPERADOS_PALLET" EntityType="Self.RFID_ESPERADOS_PALLET" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_FOLIO_LECTURAS" EntityType="Self.RFID_FOLIO_LECTURAS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_INSTALACION" EntityType="Self.RFID_INSTALACION" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_LECTOR" EntityType="Self.RFID_LECTOR" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_LECTURAS" EntityType="Self.RFID_LECTURAS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_LECTURAS_AG" EntityType="Self.RFID_LECTURAS_AG" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_LECTURAS_PALLET" EntityType="Self.RFID_LECTURAS_PALLET" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_MAPA" EntityType="Self.RFID_MAPA" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_PALLET" EntityType="Self.RFID_PALLET" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_PALLET_ARTICULO" EntityType="Self.RFID_PALLET_ARTICULO" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_PALLET_CAJA" EntityType="Self.RFID_PALLET_CAJA" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_TID" EntityType="Self.RFID_TID" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_TIPO_ORDENAMIENTO" EntityType="Self.RFID_TIPO_ORDENAMIENTO" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RFID_ZONA" EntityType="Self.RFID_ZONA" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SEG_LICENCIAS" EntityType="Self.SEG_LICENCIAS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SEG_LogInicioSesion" EntityType="Self.SEG_LogInicioSesion" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SEG_PERMISOS" EntityType="Self.SEG_PERMISOS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SEG_ROLES" EntityType="Self.SEG_ROLES" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SEG_ROLESPERMISOS" EntityType="Self.SEG_ROLESPERMISOS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SEG_USUARIOS" EntityType="Self.SEG_USUARIOS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SEG_USUARIOSROLES" EntityType="Self.SEG_USUARIOSROLES" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__RFID_ALMA__INS_C__267ABA7A" Association="Self.FK__RFID_ALMA__INS_C__267ABA7A">
+            <End Role="RFID_INSTALACION" EntitySet="RFID_INSTALACION" />
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ALMA__INS_C__70DDC3D8" Association="Self.FK__RFID_ALMA__INS_C__70DDC3D8">
+            <End Role="RFID_INSTALACION" EntitySet="RFID_INSTALACION" />
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ARTI__ART_C__72C60C4A" Association="Self.FK__RFID_ARTI__ART_C__72C60C4A">
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+            <End Role="RFID_ARTICULO_EPC" EntitySet="RFID_ARTICULO_EPC" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ARTI__TOR_C__71D1E811" Association="Self.FK__RFID_ARTI__TOR_C__71D1E811">
+            <End Role="RFID_TIPO_ORDENAMIENTO" EntitySet="RFID_TIPO_ORDENAMIENTO" />
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_CAJA__ART_C__73BA3083" Association="Self.FK__RFID_CAJA__ART_C__73BA3083">
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+            <End Role="RFID_CAJA_ARTICULO" EntitySet="RFID_CAJA_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_CAJA__CAJ_C__74AE54BC" Association="Self.FK__RFID_CAJA__CAJ_C__74AE54BC">
+            <End Role="RFID_CAJA" EntitySet="RFID_CAJA" />
+            <End Role="RFID_CAJA_ARTICULO" EntitySet="RFID_CAJA_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ESPE__FOL_F__2739D489" Association="Self.FK__RFID_ESPE__FOL_F__2739D489">
+            <End Role="RFID_FOLIO_LECTURAS" EntitySet="RFID_FOLIO_LECTURAS" />
+            <End Role="RFID_ESPERADOS_PALLET" EntitySet="RFID_ESPERADOS_PALLET" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ESPE__FOL_F__556C4A3B" Association="Self.FK__RFID_ESPE__FOL_F__556C4A3B">
+            <End Role="RFID_FOLIO_LECTURAS" EntitySet="RFID_FOLIO_LECTURAS" />
+            <End Role="RFID_ESPERADO" EntitySet="RFID_ESPERADO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_PALL__ART_C__2CF2ADDF" Association="Self.FK__RFID_PALL__ART_C__2CF2ADDF">
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+            <End Role="RFID_PALLET_ARTICULO" EntitySet="RFID_PALLET_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_PALL__CAJ_C__7B5B524B" Association="Self.FK__RFID_PALL__CAJ_C__7B5B524B">
+            <End Role="RFID_CAJA" EntitySet="RFID_CAJA" />
+            <End Role="RFID_PALLET_CAJA" EntitySet="RFID_PALLET_CAJA" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_PALL__PAL_C__38EE7070" Association="Self.FK__RFID_PALL__PAL_C__38EE7070">
+            <End Role="RFID_PALLET" EntitySet="RFID_PALLET" />
+            <End Role="RFID_PALLET_ARTICULO" EntitySet="RFID_PALLET_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_PALL__PAL_C__7C4F7684" Association="Self.FK__RFID_PALL__PAL_C__7C4F7684">
+            <End Role="RFID_PALLET" EntitySet="RFID_PALLET" />
+            <End Role="RFID_PALLET_CAJA" EntitySet="RFID_PALLET_CAJA" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ZONA__29572725" Association="Self.FK__RFID_ZONA__29572725">
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+            <End Role="RFID_ZONA" EntitySet="RFID_ZONA" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ZONA__7E37BEF6" Association="Self.FK__RFID_ZONA__7E37BEF6">
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+            <End Role="RFID_ZONA" EntitySet="RFID_ZONA" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SEG_LICEN__LIC_U__2E3BD7D3" Association="Self.FK__SEG_LICEN__LIC_U__2E3BD7D3">
+            <End Role="SEG_USUARIOS" EntitySet="SEG_USUARIOS" />
+            <End Role="SEG_LICENCIAS" EntitySet="SEG_LICENCIAS" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SEG_ROLES__RP_Pe__339FAB6E" Association="Self.FK__SEG_ROLES__RP_Pe__339FAB6E">
+            <End Role="SEG_PERMISOS" EntitySet="SEG_PERMISOS" />
+            <End Role="SEG_ROLESPERMISOS" EntitySet="SEG_ROLESPERMISOS" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SEG_ROLES__RP_Ro__3493CFA7" Association="Self.FK__SEG_ROLES__RP_Ro__3493CFA7">
+            <End Role="SEG_ROLES" EntitySet="SEG_ROLES" />
+            <End Role="SEG_ROLESPERMISOS" EntitySet="SEG_ROLESPERMISOS" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SEG_USUAR__UR_Ro__24B26D99" Association="Self.FK__SEG_USUAR__UR_Ro__24B26D99">
+            <End Role="SEG_ROLES" EntitySet="SEG_ROLES" />
+            <End Role="SEG_USUARIOSROLES" EntitySet="SEG_USUARIOSROLES" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SEG_USUAR__UR_Us__23BE4960" Association="Self.FK__SEG_USUAR__UR_Us__23BE4960">
+            <End Role="SEG_USUARIOS" EntitySet="SEG_USUARIOS" />
+            <End Role="SEG_USUARIOSROLES" EntitySet="SEG_USUARIOSROLES" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Mapa_ALM" Association="Self.FK_Mapa_ALM">
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+            <End Role="RFID_MAPA" EntitySet="RFID_MAPA" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Mapa_INS" Association="Self.FK_Mapa_INS">
+            <End Role="RFID_INSTALACION" EntitySet="RFID_INSTALACION" />
+            <End Role="RFID_MAPA" EntitySet="RFID_MAPA" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Mapa_MAC" Association="Self.FK_Mapa_MAC">
+            <End Role="RFID_LECTOR" EntitySet="RFID_LECTOR" />
+            <End Role="RFID_MAPA" EntitySet="RFID_MAPA" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Mapa_ZON" Association="Self.FK_Mapa_ZON">
+            <End Role="RFID_ZONA" EntitySet="RFID_ZONA" />
+            <End Role="RFID_MAPA" EntitySet="RFID_MAPA" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RFID_TID_RFID_ARTICULO" Association="Self.FK_RFID_TID_RFID_ARTICULO">
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+            <End Role="RFID_TID" EntitySet="RFID_TID" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="BD_TCModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="RFID_ALMACEN">
+          <Key>
+            <PropertyRef Name="INS_Clave" />
+            <PropertyRef Name="ALM_Clave" />
+          </Key>
+          <Property Name="INS_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ALM_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ALM_Descripcion" Type="String" MaxLength="300" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ALM_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ALM_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ALM_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="ALM_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_INSTALACION" Relationship="Self.FK__RFID_ALMA__INS_C__267ABA7A" FromRole="RFID_ALMACEN" ToRole="RFID_INSTALACION" />
+          <NavigationProperty Name="RFID_INSTALACION1" Relationship="Self.FK__RFID_ALMA__INS_C__70DDC3D8" FromRole="RFID_ALMACEN" ToRole="RFID_INSTALACION" />
+          <NavigationProperty Name="RFID_ZONA" Relationship="Self.FK__RFID_ZONA__29572725" FromRole="RFID_ALMACEN" ToRole="RFID_ZONA" />
+          <NavigationProperty Name="RFID_ZONA1" Relationship="Self.FK__RFID_ZONA__7E37BEF6" FromRole="RFID_ALMACEN" ToRole="RFID_ZONA" />
+          <NavigationProperty Name="RFID_MAPA" Relationship="Self.FK_Mapa_ALM" FromRole="RFID_ALMACEN" ToRole="RFID_MAPA" />
+        </EntityType>
+        <EntityType Name="RFID_ARTICULO">
+          <Key>
+            <PropertyRef Name="ART_Clave" />
+          </Key>
+          <Property Name="ART_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ART_Descripcion" Type="String" MaxLength="300" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ART_Imagen" Type="String" MaxLength="120" FixedLength="false" Unicode="true" />
+          <Property Name="ART_TipoIdentificacion" Type="String" MaxLength="3" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="TOR_Clave" Type="String" MaxLength="2" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ART_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ART_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ART_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="ART_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_ARTICULO_EPC" Relationship="Self.FK__RFID_ARTI__ART_C__72C60C4A" FromRole="RFID_ARTICULO" ToRole="RFID_ARTICULO_EPC" />
+          <NavigationProperty Name="RFID_TIPO_ORDENAMIENTO" Relationship="Self.FK__RFID_ARTI__TOR_C__71D1E811" FromRole="RFID_ARTICULO" ToRole="RFID_TIPO_ORDENAMIENTO" />
+          <NavigationProperty Name="RFID_CAJA_ARTICULO" Relationship="Self.FK__RFID_CAJA__ART_C__73BA3083" FromRole="RFID_ARTICULO" ToRole="RFID_CAJA_ARTICULO" />
+          <NavigationProperty Name="RFID_PALLET_ARTICULO" Relationship="Self.FK__RFID_PALL__ART_C__2CF2ADDF" FromRole="RFID_ARTICULO" ToRole="RFID_PALLET_ARTICULO" />
+          <NavigationProperty Name="RFID_TID" Relationship="Self.FK_RFID_TID_RFID_ARTICULO" FromRole="RFID_ARTICULO" ToRole="RFID_TID" />
+        </EntityType>
+        <EntityType Name="RFID_ARTICULO_EPC">
+          <Key>
+            <PropertyRef Name="EPC_EPC" />
+          </Key>
+          <Property Name="ART_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="EPC_EPC" Type="String" MaxLength="32" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="EPC_LOTE" Type="String" MaxLength="35" FixedLength="false" Unicode="true" />
+          <Property Name="EPC_Fec_Caducidad" Type="DateTime" Precision="3" />
+          <Property Name="EPC_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="EPC_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="EPC_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EPC_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_ARTICULO" Relationship="Self.FK__RFID_ARTI__ART_C__72C60C4A" FromRole="RFID_ARTICULO_EPC" ToRole="RFID_ARTICULO" />
+        </EntityType>
+        <EntityType Name="RFID_CAJA">
+          <Key>
+            <PropertyRef Name="CAJ_Clave" />
+          </Key>
+          <Property Name="CAJ_Clave" Type="String" MaxLength="15" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CAJ_Descripcion" Type="String" MaxLength="300" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CAJ_TipoIdentificacion" Type="String" MaxLength="3" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CAJ_EPC" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="CAJ_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="CAJ_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="CAJ_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="CAJ_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_CAJA_ARTICULO" Relationship="Self.FK__RFID_CAJA__CAJ_C__74AE54BC" FromRole="RFID_CAJA" ToRole="RFID_CAJA_ARTICULO" />
+          <NavigationProperty Name="RFID_PALLET_CAJA" Relationship="Self.FK__RFID_PALL__CAJ_C__7B5B524B" FromRole="RFID_CAJA" ToRole="RFID_PALLET_CAJA" />
+        </EntityType>
+        <EntityType Name="RFID_CAJA_ARTICULO">
+          <Key>
+            <PropertyRef Name="CAJ_Clave" />
+            <PropertyRef Name="ART_Clave" />
+          </Key>
+          <Property Name="CAJ_Clave" Type="String" MaxLength="15" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ART_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RCA_Cantidad" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
+          <Property Name="RCA_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="RCA_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="RCA_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="RCA_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_ARTICULO" Relationship="Self.FK__RFID_CAJA__ART_C__73BA3083" FromRole="RFID_CAJA_ARTICULO" ToRole="RFID_ARTICULO" />
+          <NavigationProperty Name="RFID_CAJA" Relationship="Self.FK__RFID_CAJA__CAJ_C__74AE54BC" FromRole="RFID_CAJA_ARTICULO" ToRole="RFID_CAJA" />
+        </EntityType>
+        <EntityType Name="RFID_CUARENTENA">
+          <Key>
+            <PropertyRef Name="CUA_Asignado" />
+            <PropertyRef Name="CUA_FecInicio" />
+          </Key>
+          <Property Name="CUA_Asignado" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CUA_FecInicio" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="CUA_FecFin" Type="DateTime" Precision="3" />
+          <Property Name="CUA_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="CUA_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="CUA_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="CUA_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_ESPERADO">
+          <Key>
+            <PropertyRef Name="ESP_Id" />
+          </Key>
+          <Property Name="ESP_Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FOL_Folio" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ESP_Producto" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ESP_Cantidad" Type="Int32" Nullable="false" />
+          <Property Name="ESP_NS" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="ESP_LO" Type="String" MaxLength="35" FixedLength="false" Unicode="true" />
+          <Property Name="ESP_FC" Type="DateTime" Precision="3" />
+          <Property Name="ESP_IDE" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="ESP_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ESP_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="RFID_FOLIO_LECTURAS" Relationship="Self.FK__RFID_ESPE__FOL_F__556C4A3B" FromRole="RFID_ESPERADO" ToRole="RFID_FOLIO_LECTURAS" />
+        </EntityType>
+        <EntityType Name="RFID_ESPERADOS_PALLET">
+          <Key>
+            <PropertyRef Name="ESPP_Id" />
+          </Key>
+          <Property Name="ESPP_Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FOL_Folio" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ESPP_Cantidad" Type="Int32" Nullable="false" />
+          <Property Name="ESPP_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_FOLIO_LECTURAS" Relationship="Self.FK__RFID_ESPE__FOL_F__2739D489" FromRole="RFID_ESPERADOS_PALLET" ToRole="RFID_FOLIO_LECTURAS" />
+        </EntityType>
+        <EntityType Name="RFID_FOLIO_LECTURAS">
+          <Key>
+            <PropertyRef Name="FOL_Folio" />
+          </Key>
+          <Property Name="FOL_Folio" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="FOL_CampoLibre" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="FOL_TipoProceso" Type="Int32" Nullable="false" />
+          <Property Name="FOL_Sentido" Type="Boolean" Nullable="false" />
+          <Property Name="FOL_ControlBaliza" Type="Boolean" Nullable="false" />
+          <Property Name="FOL_Match" Type="Boolean" Nullable="false" />
+          <Property Name="FOL_Trazabilidad" Type="Boolean" Nullable="false" />
+          <Property Name="FOL_Validador" Type="Boolean" Nullable="false" />
+          <Property Name="FOL_FiltroPallet" Type="Boolean" Nullable="false" />
+          <Property Name="FOL_Estatus" Type="Int32" Nullable="false" />
+          <Property Name="FOL_FechaInicio" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="FOL_FechaFin" Type="DateTime" Precision="3" />
+          <Property Name="INS_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ALM_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ZON_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="USU_Clave_Inicio" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="USU_Clave_Fin" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="RFID_ESPERADO" Relationship="Self.FK__RFID_ESPE__FOL_F__556C4A3B" FromRole="RFID_FOLIO_LECTURAS" ToRole="RFID_ESPERADO" />
+          <NavigationProperty Name="RFID_ESPERADOS_PALLET" Relationship="Self.FK__RFID_ESPE__FOL_F__2739D489" FromRole="RFID_FOLIO_LECTURAS" ToRole="RFID_ESPERADOS_PALLET" />
+        </EntityType>
+        <EntityType Name="RFID_INSTALACION">
+          <Key>
+            <PropertyRef Name="INS_Clave" />
+          </Key>
+          <Property Name="INS_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="INS_Descripcion" Type="String" MaxLength="300" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="INS_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="INS_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="INS_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="INS_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_ALMACEN" Relationship="Self.FK__RFID_ALMA__INS_C__267ABA7A" FromRole="RFID_INSTALACION" ToRole="RFID_ALMACEN" />
+          <NavigationProperty Name="RFID_ALMACEN1" Relationship="Self.FK__RFID_ALMA__INS_C__70DDC3D8" FromRole="RFID_INSTALACION" ToRole="RFID_ALMACEN" />
+          <NavigationProperty Name="RFID_MAPA" Relationship="Self.FK_Mapa_INS" FromRole="RFID_INSTALACION" ToRole="RFID_MAPA" />
+        </EntityType>
+        <EntityType Name="RFID_LECTOR">
+          <Key>
+            <PropertyRef Name="LEC_MAC" />
+          </Key>
+          <Property Name="LEC_MAC" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_NumeroSerie" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_HostName" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_NumPuertos" Type="Int32" />
+          <Property Name="LEC_LicenciaFab" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_Modular" Type="Boolean" />
+          <Property Name="LEC_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LEC_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LEC_EndPoint" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="LEC_EndPoint_sdk" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="LEC_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="LEC_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_MAPA" Relationship="Self.FK_Mapa_MAC" FromRole="RFID_LECTOR" ToRole="RFID_MAPA" />
+        </EntityType>
+        <EntityType Name="RFID_LECTURAS">
+          <Key>
+            <PropertyRef Name="LEC_Id" />
+          </Key>
+          <Property Name="LEC_Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LEC_Tid" Type="String" MaxLength="32" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_Mac" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="LEC_FechaFin" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="LEC_Epc" Type="String" MaxLength="32" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_Type" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="LEC_FirstSeenSector" Type="Int32" />
+          <Property Name="LEC_LastSeenSector" Type="Int32" />
+          <Property Name="LEC_Puerto" Type="Int32" />
+          <Property Name="LEC_Folio" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_Cantidad" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RFID_LECTURAS_AG">
+          <Key>
+            <PropertyRef Name="LAG_ID" />
+          </Key>
+          <Property Name="LAG_ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LAG_articuloclave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LAG_descripcion" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_cantidad" Type="Int32" Nullable="false" />
+          <Property Name="LAG_fechar" Type="DateTime" Precision="3" />
+          <Property Name="LAG_ns" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_lote" Type="String" MaxLength="35" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_fechacaducidad" Type="DateTime" Precision="3" />
+          <Property Name="LAG_es" Type="String" MaxLength="15" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_instalacion" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_almacen" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_zona" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_identificador" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_MacAddress" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_combinado" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_usuario" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_Folio" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_Dato3" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_Dato4" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LAG_epc" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="RFID_LECTURAS_PALLET">
+          <Key>
+            <PropertyRef Name="RLP_Id" />
+          </Key>
+          <Property Name="RLP_Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RLP_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RLP_Descripcion" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="RLP_Identificador" Type="String" MaxLength="32" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RLP_IdLectura" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RLP_Cantidad" Type="Int32" Nullable="false" />
+          <Property Name="RLP_Sentido" Type="String" MaxLength="15" FixedLength="false" Unicode="true" />
+          <Property Name="RLP_Instalacion" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RLP_Almacen" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RLP_Zona" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RLP_Usuario" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="RLP_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="RLP_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="RLP_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="RFID_MAPA">
+          <Key>
+            <PropertyRef Name="MAP_Id" />
+          </Key>
+          <Property Name="MAP_Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="INS_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ALM_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ZON_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_MAC" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LEC_IdPuerto" Type="Int32" Nullable="false" />
+          <Property Name="MAP_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="MAP_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="MAP_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="MAP_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_ALMACEN" Relationship="Self.FK_Mapa_ALM" FromRole="RFID_MAPA" ToRole="RFID_ALMACEN" />
+          <NavigationProperty Name="RFID_INSTALACION" Relationship="Self.FK_Mapa_INS" FromRole="RFID_MAPA" ToRole="RFID_INSTALACION" />
+          <NavigationProperty Name="RFID_LECTOR" Relationship="Self.FK_Mapa_MAC" FromRole="RFID_MAPA" ToRole="RFID_LECTOR" />
+          <NavigationProperty Name="RFID_ZONA" Relationship="Self.FK_Mapa_ZON" FromRole="RFID_MAPA" ToRole="RFID_ZONA" />
+        </EntityType>
+        <EntityType Name="RFID_PALLET">
+          <Key>
+            <PropertyRef Name="PAL_Clave" />
+          </Key>
+          <Property Name="PAL_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PAL_Descripcion" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="PAL_TipoIdentificacion" Type="String" MaxLength="3" FixedLength="false" Unicode="true" />
+          <Property Name="PAL_EPC" Type="String" MaxLength="32" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PAL_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="PAL_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="PAL_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="PAL_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="RFID_PALLET_ARTICULO" Relationship="Self.FK__RFID_PALL__PAL_C__38EE7070" FromRole="RFID_PALLET" ToRole="RFID_PALLET_ARTICULO" />
+          <NavigationProperty Name="RFID_PALLET_CAJA" Relationship="Self.FK__RFID_PALL__PAL_C__7C4F7684" FromRole="RFID_PALLET" ToRole="RFID_PALLET_CAJA" />
+        </EntityType>
+        <EntityType Name="RFID_PALLET_ARTICULO">
+          <Key>
+            <PropertyRef Name="RPA_Id" />
+          </Key>
+          <Property Name="RPA_Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PAL_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ART_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="TOR_Clave" Type="String" MaxLength="2" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RPA_Lote" Type="String" MaxLength="35" FixedLength="false" Unicode="true" />
+          <Property Name="RPA_Fec_Caducidad" Type="DateTime" Precision="3" />
+          <Property Name="RPA_NumSerie" Type="String" MaxLength="32" FixedLength="false" Unicode="true" />
+          <Property Name="RPA_Cantidad" Type="Int32" />
+          <Property Name="RPA_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="RPA_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="RPA_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="RFID_ARTICULO" Relationship="Self.FK__RFID_PALL__ART_C__2CF2ADDF" FromRole="RFID_PALLET_ARTICULO" ToRole="RFID_ARTICULO" />
+          <NavigationProperty Name="RFID_PALLET" Relationship="Self.FK__RFID_PALL__PAL_C__38EE7070" FromRole="RFID_PALLET_ARTICULO" ToRole="RFID_PALLET" />
+        </EntityType>
+        <EntityType Name="RFID_PALLET_CAJA">
+          <Key>
+            <PropertyRef Name="PAL_Clave" />
+            <PropertyRef Name="CAJ_Clave" />
+          </Key>
+          <Property Name="PAL_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CAJ_Clave" Type="String" MaxLength="15" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RPC_Cantidad" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
+          <Property Name="RPC_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="RPC_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="RPC_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="RPC_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_CAJA" Relationship="Self.FK__RFID_PALL__CAJ_C__7B5B524B" FromRole="RFID_PALLET_CAJA" ToRole="RFID_CAJA" />
+          <NavigationProperty Name="RFID_PALLET" Relationship="Self.FK__RFID_PALL__PAL_C__7C4F7684" FromRole="RFID_PALLET_CAJA" ToRole="RFID_PALLET" />
+        </EntityType>
+        <EntityType Name="RFID_TID">
+          <Key>
+            <PropertyRef Name="TID_Clave" />
+          </Key>
+          <Property Name="TID_Clave" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="TID_Asignado" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="TID_NumSerie" Type="String" MaxLength="32" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="TID_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="TID_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="TID_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="TID_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_ARTICULO" Relationship="Self.FK_RFID_TID_RFID_ARTICULO" FromRole="RFID_TID" ToRole="RFID_ARTICULO" />
+        </EntityType>
+        <EntityType Name="RFID_TIPO_ORDENAMIENTO">
+          <Key>
+            <PropertyRef Name="TOR_Clave" />
+          </Key>
+          <Property Name="TOR_Clave" Type="String" MaxLength="2" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="TOR_Descripcion" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="TOR_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="TOR_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="TOR_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_ARTICULO" Relationship="Self.FK__RFID_ARTI__TOR_C__71D1E811" FromRole="RFID_TIPO_ORDENAMIENTO" ToRole="RFID_ARTICULO" />
+        </EntityType>
+        <EntityType Name="RFID_ZONA">
+          <Key>
+            <PropertyRef Name="INS_Clave" />
+            <PropertyRef Name="ALM_Clave" />
+            <PropertyRef Name="ZON_Clave" />
+          </Key>
+          <Property Name="INS_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ALM_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ZON_Clave" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ZON_Descripcion" Type="String" MaxLength="300" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ZON_Dato1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ZON_Dato2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ZON_FechaRegistro" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="ZON_Estatus" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="USU_Clave" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="RFID_ALMACEN" Relationship="Self.FK__RFID_ZONA__29572725" FromRole="RFID_ZONA" ToRole="RFID_ALMACEN" />
+          <NavigationProperty Name="RFID_ALMACEN1" Relationship="Self.FK__RFID_ZONA__7E37BEF6" FromRole="RFID_ZONA" ToRole="RFID_ALMACEN" />
+          <NavigationProperty Name="RFID_MAPA" Relationship="Self.FK_Mapa_ZON" FromRole="RFID_ZONA" ToRole="RFID_MAPA" />
+        </EntityType>
+        <EntityType Name="SEG_LICENCIAS">
+          <Key>
+            <PropertyRef Name="LIC_LicenciaID" />
+          </Key>
+          <Property Name="LIC_LicenciaID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LIC_UsuarioID" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LIC_ClaveLicencia" Type="String" MaxLength="300" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="LIC_TipoLicencia" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="LIC_Activa" Type="Boolean" Nullable="false" />
+          <Property Name="LIC_FechaCreacion" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="LIC_UltimaActualizacion" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="SEG_USUARIOS" Relationship="Self.FK__SEG_LICEN__LIC_U__2E3BD7D3" FromRole="SEG_LICENCIAS" ToRole="SEG_USUARIOS" />
+        </EntityType>
+        <EntityType Name="SEG_LogInicioSesion">
+          <Key>
+            <PropertyRef Name="LOG_LogID" />
+          </Key>
+          <Property Name="LOG_LogID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LOG_UsuarioID" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LOG_DireccionIP" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="LOG_FechaInicioSesion" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="LOG_Exitoso" Type="Boolean" Nullable="false" />
+          <Property Name="LOG_MensajeError" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="SEG_PERMISOS">
+          <Key>
+            <PropertyRef Name="PER_PermisoID" />
+          </Key>
+          <Property Name="PER_PermisoID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PER_NombrePermiso" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PER_Descripcion" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="SEG_ROLES" Relationship="Self.SEG_ROLESPERMISOS" FromRole="SEG_PERMISOS" ToRole="SEG_ROLES" />
+        </EntityType>
+        <EntityType Name="SEG_ROLES">
+          <Key>
+            <PropertyRef Name="ROL_RolID" />
+          </Key>
+          <Property Name="ROL_RolID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ROL_NombreRol" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ROL_Descripcion" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="SEG_PERMISOS" Relationship="Self.SEG_ROLESPERMISOS" FromRole="SEG_ROLES" ToRole="SEG_PERMISOS" />
+          <NavigationProperty Name="SEG_USUARIOS" Relationship="Self.SEG_USUARIOSROLES" FromRole="SEG_ROLES" ToRole="SEG_USUARIOS" />
+        </EntityType>
+        <EntityType Name="SEG_USUARIOS">
+          <Key>
+            <PropertyRef Name="USU_UsuarioID" />
+          </Key>
+          <Property Name="USU_UsuarioID" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="USU_NombreUsuario" Type="String" MaxLength="300" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="USU_ContraseñaHash" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="USU_Activo" Type="Boolean" Nullable="false" />
+          <Property Name="USU_FechaCreacion" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="USU_UltimaActualizacion" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="SEG_LICENCIAS" Relationship="Self.FK__SEG_LICEN__LIC_U__2E3BD7D3" FromRole="SEG_USUARIOS" ToRole="SEG_LICENCIAS" />
+          <NavigationProperty Name="SEG_ROLES" Relationship="Self.SEG_USUARIOSROLES" FromRole="SEG_USUARIOS" ToRole="SEG_ROLES" />
+        </EntityType>
+        <Association Name="FK__RFID_ALMA__INS_C__267ABA7A">
+          <End Role="RFID_INSTALACION" Type="Self.RFID_INSTALACION" Multiplicity="1" />
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_INSTALACION">
+              <PropertyRef Name="INS_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ALMA__INS_C__70DDC3D8">
+          <End Role="RFID_INSTALACION" Type="Self.RFID_INSTALACION" Multiplicity="1" />
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_INSTALACION">
+              <PropertyRef Name="INS_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ZONA__29572725">
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="1" />
+          <End Role="RFID_ZONA" Type="Self.RFID_ZONA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ZONA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ZONA__7E37BEF6">
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="1" />
+          <End Role="RFID_ZONA" Type="Self.RFID_ZONA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ZONA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Mapa_ALM">
+          <End Role="RFID_ALMACEN" Type="Self.RFID_ALMACEN" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="RFID_MAPA" Type="Self.RFID_MAPA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ALMACEN">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Principal>
+            <Dependent Role="RFID_MAPA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ARTI__ART_C__72C60C4A">
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="1" />
+          <End Role="RFID_ARTICULO_EPC" Type="Self.RFID_ARTICULO_EPC" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ARTICULO_EPC">
+              <PropertyRef Name="ART_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ARTI__TOR_C__71D1E811">
+          <End Role="RFID_TIPO_ORDENAMIENTO" Type="Self.RFID_TIPO_ORDENAMIENTO" Multiplicity="1" />
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_TIPO_ORDENAMIENTO">
+              <PropertyRef Name="TOR_Clave" />
+            </Principal>
+            <Dependent Role="RFID_ARTICULO">
+              <PropertyRef Name="TOR_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_CAJA__ART_C__73BA3083">
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="1" />
+          <End Role="RFID_CAJA_ARTICULO" Type="Self.RFID_CAJA_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Principal>
+            <Dependent Role="RFID_CAJA_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_PALL__ART_C__2CF2ADDF">
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="1" />
+          <End Role="RFID_PALLET_ARTICULO" Type="Self.RFID_PALLET_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Principal>
+            <Dependent Role="RFID_PALLET_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RFID_TID_RFID_ARTICULO">
+          <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="1" />
+          <End Role="RFID_TID" Type="Self.RFID_TID" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ARTICULO">
+              <PropertyRef Name="ART_Clave" />
+            </Principal>
+            <Dependent Role="RFID_TID">
+              <PropertyRef Name="TID_Asignado" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_CAJA__CAJ_C__74AE54BC">
+          <End Role="RFID_CAJA" Type="Self.RFID_CAJA" Multiplicity="1" />
+          <End Role="RFID_CAJA_ARTICULO" Type="Self.RFID_CAJA_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_CAJA">
+              <PropertyRef Name="CAJ_Clave" />
+            </Principal>
+            <Dependent Role="RFID_CAJA_ARTICULO">
+              <PropertyRef Name="CAJ_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_PALL__CAJ_C__7B5B524B">
+          <End Role="RFID_CAJA" Type="Self.RFID_CAJA" Multiplicity="1" />
+          <End Role="RFID_PALLET_CAJA" Type="Self.RFID_PALLET_CAJA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_CAJA">
+              <PropertyRef Name="CAJ_Clave" />
+            </Principal>
+            <Dependent Role="RFID_PALLET_CAJA">
+              <PropertyRef Name="CAJ_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ESPE__FOL_F__556C4A3B">
+          <End Role="RFID_FOLIO_LECTURAS" Type="Self.RFID_FOLIO_LECTURAS" Multiplicity="1" />
+          <End Role="RFID_ESPERADO" Type="Self.RFID_ESPERADO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_FOLIO_LECTURAS">
+              <PropertyRef Name="FOL_Folio" />
+            </Principal>
+            <Dependent Role="RFID_ESPERADO">
+              <PropertyRef Name="FOL_Folio" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_ESPE__FOL_F__2739D489">
+          <End Role="RFID_FOLIO_LECTURAS" Type="Self.RFID_FOLIO_LECTURAS" Multiplicity="1" />
+          <End Role="RFID_ESPERADOS_PALLET" Type="Self.RFID_ESPERADOS_PALLET" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_FOLIO_LECTURAS">
+              <PropertyRef Name="FOL_Folio" />
+            </Principal>
+            <Dependent Role="RFID_ESPERADOS_PALLET">
+              <PropertyRef Name="FOL_Folio" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Mapa_INS">
+          <End Role="RFID_INSTALACION" Type="Self.RFID_INSTALACION" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="RFID_MAPA" Type="Self.RFID_MAPA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_INSTALACION">
+              <PropertyRef Name="INS_Clave" />
+            </Principal>
+            <Dependent Role="RFID_MAPA">
+              <PropertyRef Name="INS_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Mapa_MAC">
+          <End Role="RFID_LECTOR" Type="Self.RFID_LECTOR" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="RFID_MAPA" Type="Self.RFID_MAPA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_LECTOR">
+              <PropertyRef Name="LEC_MAC" />
+            </Principal>
+            <Dependent Role="RFID_MAPA">
+              <PropertyRef Name="LEC_MAC" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Mapa_ZON">
+          <End Role="RFID_ZONA" Type="Self.RFID_ZONA" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="RFID_MAPA" Type="Self.RFID_MAPA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_ZONA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+              <PropertyRef Name="ZON_Clave" />
+            </Principal>
+            <Dependent Role="RFID_MAPA">
+              <PropertyRef Name="INS_Clave" />
+              <PropertyRef Name="ALM_Clave" />
+              <PropertyRef Name="ZON_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_PALL__PAL_C__38EE7070">
+          <End Role="RFID_PALLET" Type="Self.RFID_PALLET" Multiplicity="1" />
+          <End Role="RFID_PALLET_ARTICULO" Type="Self.RFID_PALLET_ARTICULO" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_PALLET">
+              <PropertyRef Name="PAL_Clave" />
+            </Principal>
+            <Dependent Role="RFID_PALLET_ARTICULO">
+              <PropertyRef Name="PAL_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_PALL__PAL_C__7C4F7684">
+          <End Role="RFID_PALLET" Type="Self.RFID_PALLET" Multiplicity="1" />
+          <End Role="RFID_PALLET_CAJA" Type="Self.RFID_PALLET_CAJA" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_PALLET">
+              <PropertyRef Name="PAL_Clave" />
+            </Principal>
+            <Dependent Role="RFID_PALLET_CAJA">
+              <PropertyRef Name="PAL_Clave" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SEG_LICEN__LIC_U__2E3BD7D3">
+          <End Role="SEG_USUARIOS" Type="Self.SEG_USUARIOS" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="SEG_LICENCIAS" Type="Self.SEG_LICENCIAS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="SEG_USUARIOS">
+              <PropertyRef Name="USU_UsuarioID" />
+            </Principal>
+            <Dependent Role="SEG_LICENCIAS">
+              <PropertyRef Name="LIC_UsuarioID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="SEG_ROLESPERMISOS">
+          <End Role="SEG_PERMISOS" Type="Self.SEG_PERMISOS" Multiplicity="*" />
+          <End Role="SEG_ROLES" Type="Self.SEG_ROLES" Multiplicity="*" />
+        </Association>
+        <Association Name="SEG_USUARIOSROLES">
+          <End Role="SEG_ROLES" Type="Self.SEG_ROLES" Multiplicity="*" />
+          <End Role="SEG_USUARIOS" Type="Self.SEG_USUARIOS" Multiplicity="*" />
+        </Association>
+        <EntityContainer Name="BD_TCEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="RFID_ALMACEN" EntityType="Self.RFID_ALMACEN" />
+          <EntitySet Name="RFID_ARTICULO" EntityType="Self.RFID_ARTICULO" />
+          <EntitySet Name="RFID_ARTICULO_EPC" EntityType="Self.RFID_ARTICULO_EPC" />
+          <EntitySet Name="RFID_CAJA" EntityType="Self.RFID_CAJA" />
+          <EntitySet Name="RFID_CAJA_ARTICULO" EntityType="Self.RFID_CAJA_ARTICULO" />
+          <EntitySet Name="RFID_CUARENTENA" EntityType="Self.RFID_CUARENTENA" />
+          <EntitySet Name="RFID_ESPERADO" EntityType="Self.RFID_ESPERADO" />
+          <EntitySet Name="RFID_ESPERADOS_PALLET" EntityType="Self.RFID_ESPERADOS_PALLET" />
+          <EntitySet Name="RFID_FOLIO_LECTURAS" EntityType="Self.RFID_FOLIO_LECTURAS" />
+          <EntitySet Name="RFID_INSTALACION" EntityType="Self.RFID_INSTALACION" />
+          <EntitySet Name="RFID_LECTOR" EntityType="Self.RFID_LECTOR" />
+          <EntitySet Name="RFID_LECTURAS" EntityType="Self.RFID_LECTURAS" />
+          <EntitySet Name="RFID_LECTURAS_AG" EntityType="Self.RFID_LECTURAS_AG" />
+          <EntitySet Name="RFID_LECTURAS_PALLET" EntityType="Self.RFID_LECTURAS_PALLET" />
+          <EntitySet Name="RFID_MAPA" EntityType="Self.RFID_MAPA" />
+          <EntitySet Name="RFID_PALLET" EntityType="Self.RFID_PALLET" />
+          <EntitySet Name="RFID_PALLET_ARTICULO" EntityType="Self.RFID_PALLET_ARTICULO" />
+          <EntitySet Name="RFID_PALLET_CAJA" EntityType="Self.RFID_PALLET_CAJA" />
+          <EntitySet Name="RFID_TID" EntityType="Self.RFID_TID" />
+          <EntitySet Name="RFID_TIPO_ORDENAMIENTO" EntityType="Self.RFID_TIPO_ORDENAMIENTO" />
+          <EntitySet Name="RFID_ZONA" EntityType="Self.RFID_ZONA" />
+          <EntitySet Name="SEG_LICENCIAS" EntityType="Self.SEG_LICENCIAS" />
+          <EntitySet Name="SEG_LogInicioSesion" EntityType="Self.SEG_LogInicioSesion" />
+          <EntitySet Name="SEG_PERMISOS" EntityType="Self.SEG_PERMISOS" />
+          <EntitySet Name="SEG_ROLES" EntityType="Self.SEG_ROLES" />
+          <EntitySet Name="SEG_USUARIOS" EntityType="Self.SEG_USUARIOS" />
+          <AssociationSet Name="FK__RFID_ALMA__INS_C__267ABA7A" Association="Self.FK__RFID_ALMA__INS_C__267ABA7A">
+            <End Role="RFID_INSTALACION" EntitySet="RFID_INSTALACION" />
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ALMA__INS_C__70DDC3D8" Association="Self.FK__RFID_ALMA__INS_C__70DDC3D8">
+            <End Role="RFID_INSTALACION" EntitySet="RFID_INSTALACION" />
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ZONA__29572725" Association="Self.FK__RFID_ZONA__29572725">
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+            <End Role="RFID_ZONA" EntitySet="RFID_ZONA" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ZONA__7E37BEF6" Association="Self.FK__RFID_ZONA__7E37BEF6">
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+            <End Role="RFID_ZONA" EntitySet="RFID_ZONA" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Mapa_ALM" Association="Self.FK_Mapa_ALM">
+            <End Role="RFID_ALMACEN" EntitySet="RFID_ALMACEN" />
+            <End Role="RFID_MAPA" EntitySet="RFID_MAPA" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ARTI__ART_C__72C60C4A" Association="Self.FK__RFID_ARTI__ART_C__72C60C4A">
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+            <End Role="RFID_ARTICULO_EPC" EntitySet="RFID_ARTICULO_EPC" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ARTI__TOR_C__71D1E811" Association="Self.FK__RFID_ARTI__TOR_C__71D1E811">
+            <End Role="RFID_TIPO_ORDENAMIENTO" EntitySet="RFID_TIPO_ORDENAMIENTO" />
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_CAJA__ART_C__73BA3083" Association="Self.FK__RFID_CAJA__ART_C__73BA3083">
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+            <End Role="RFID_CAJA_ARTICULO" EntitySet="RFID_CAJA_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_PALL__ART_C__2CF2ADDF" Association="Self.FK__RFID_PALL__ART_C__2CF2ADDF">
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+            <End Role="RFID_PALLET_ARTICULO" EntitySet="RFID_PALLET_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RFID_TID_RFID_ARTICULO" Association="Self.FK_RFID_TID_RFID_ARTICULO">
+            <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
+            <End Role="RFID_TID" EntitySet="RFID_TID" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_CAJA__CAJ_C__74AE54BC" Association="Self.FK__RFID_CAJA__CAJ_C__74AE54BC">
+            <End Role="RFID_CAJA" EntitySet="RFID_CAJA" />
+            <End Role="RFID_CAJA_ARTICULO" EntitySet="RFID_CAJA_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_PALL__CAJ_C__7B5B524B" Association="Self.FK__RFID_PALL__CAJ_C__7B5B524B">
+            <End Role="RFID_CAJA" EntitySet="RFID_CAJA" />
+            <End Role="RFID_PALLET_CAJA" EntitySet="RFID_PALLET_CAJA" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ESPE__FOL_F__556C4A3B" Association="Self.FK__RFID_ESPE__FOL_F__556C4A3B">
+            <End Role="RFID_FOLIO_LECTURAS" EntitySet="RFID_FOLIO_LECTURAS" />
+            <End Role="RFID_ESPERADO" EntitySet="RFID_ESPERADO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_ESPE__FOL_F__2739D489" Association="Self.FK__RFID_ESPE__FOL_F__2739D489">
+            <End Role="RFID_FOLIO_LECTURAS" EntitySet="RFID_FOLIO_LECTURAS" />
+            <End Role="RFID_ESPERADOS_PALLET" EntitySet="RFID_ESPERADOS_PALLET" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Mapa_INS" Association="Self.FK_Mapa_INS">
+            <End Role="RFID_INSTALACION" EntitySet="RFID_INSTALACION" />
+            <End Role="RFID_MAPA" EntitySet="RFID_MAPA" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Mapa_MAC" Association="Self.FK_Mapa_MAC">
+            <End Role="RFID_LECTOR" EntitySet="RFID_LECTOR" />
+            <End Role="RFID_MAPA" EntitySet="RFID_MAPA" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Mapa_ZON" Association="Self.FK_Mapa_ZON">
+            <End Role="RFID_ZONA" EntitySet="RFID_ZONA" />
+            <End Role="RFID_MAPA" EntitySet="RFID_MAPA" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_PALL__PAL_C__38EE7070" Association="Self.FK__RFID_PALL__PAL_C__38EE7070">
+            <End Role="RFID_PALLET" EntitySet="RFID_PALLET" />
+            <End Role="RFID_PALLET_ARTICULO" EntitySet="RFID_PALLET_ARTICULO" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_PALL__PAL_C__7C4F7684" Association="Self.FK__RFID_PALL__PAL_C__7C4F7684">
+            <End Role="RFID_PALLET" EntitySet="RFID_PALLET" />
+            <End Role="RFID_PALLET_CAJA" EntitySet="RFID_PALLET_CAJA" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SEG_LICEN__LIC_U__2E3BD7D3" Association="Self.FK__SEG_LICEN__LIC_U__2E3BD7D3">
+            <End Role="SEG_USUARIOS" EntitySet="SEG_USUARIOS" />
+            <End Role="SEG_LICENCIAS" EntitySet="SEG_LICENCIAS" />
+          </AssociationSet>
+          <AssociationSet Name="SEG_ROLESPERMISOS" Association="Self.SEG_ROLESPERMISOS">
+            <End Role="SEG_PERMISOS" EntitySet="SEG_PERMISOS" />
+            <End Role="SEG_ROLES" EntitySet="SEG_ROLES" />
+          </AssociationSet>
+          <AssociationSet Name="SEG_USUARIOSROLES" Association="Self.SEG_USUARIOSROLES">
+            <End Role="SEG_ROLES" EntitySet="SEG_ROLES" />
+            <End Role="SEG_USUARIOS" EntitySet="SEG_USUARIOS" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="BD_TCModelStoreContainer" CdmEntityContainer="BD_TCEntities">
+          <EntitySetMapping Name="RFID_ALMACEN">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_ALMACEN">
+              <MappingFragment StoreEntitySet="RFID_ALMACEN">
+                <ScalarProperty Name="INS_Clave" ColumnName="INS_Clave" />
+                <ScalarProperty Name="ALM_Clave" ColumnName="ALM_Clave" />
+                <ScalarProperty Name="ALM_Descripcion" ColumnName="ALM_Descripcion" />
+                <ScalarProperty Name="ALM_Dato1" ColumnName="ALM_Dato1" />
+                <ScalarProperty Name="ALM_Dato2" ColumnName="ALM_Dato2" />
+                <ScalarProperty Name="ALM_FechaRegistro" ColumnName="ALM_FechaRegistro" />
+                <ScalarProperty Name="ALM_Estatus" ColumnName="ALM_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_ARTICULO">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_ARTICULO">
+              <MappingFragment StoreEntitySet="RFID_ARTICULO">
+                <ScalarProperty Name="ART_Clave" ColumnName="ART_Clave" />
+                <ScalarProperty Name="ART_Descripcion" ColumnName="ART_Descripcion" />
+                <ScalarProperty Name="ART_Imagen" ColumnName="ART_Imagen" />
+                <ScalarProperty Name="ART_TipoIdentificacion" ColumnName="ART_TipoIdentificacion" />
+                <ScalarProperty Name="TOR_Clave" ColumnName="TOR_Clave" />
+                <ScalarProperty Name="ART_Dato1" ColumnName="ART_Dato1" />
+                <ScalarProperty Name="ART_Dato2" ColumnName="ART_Dato2" />
+                <ScalarProperty Name="ART_FechaRegistro" ColumnName="ART_FechaRegistro" />
+                <ScalarProperty Name="ART_Estatus" ColumnName="ART_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_ARTICULO_EPC">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_ARTICULO_EPC">
+              <MappingFragment StoreEntitySet="RFID_ARTICULO_EPC">
+                <ScalarProperty Name="ART_Clave" ColumnName="ART_Clave" />
+                <ScalarProperty Name="EPC_EPC" ColumnName="EPC_EPC" />
+                <ScalarProperty Name="EPC_LOTE" ColumnName="EPC_LOTE" />
+                <ScalarProperty Name="EPC_Fec_Caducidad" ColumnName="EPC_Fec_Caducidad" />
+                <ScalarProperty Name="EPC_Dato1" ColumnName="EPC_Dato1" />
+                <ScalarProperty Name="EPC_Dato2" ColumnName="EPC_Dato2" />
+                <ScalarProperty Name="EPC_FechaRegistro" ColumnName="EPC_FechaRegistro" />
+                <ScalarProperty Name="EPC_Estatus" ColumnName="EPC_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_CAJA">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_CAJA">
+              <MappingFragment StoreEntitySet="RFID_CAJA">
+                <ScalarProperty Name="CAJ_Clave" ColumnName="CAJ_Clave" />
+                <ScalarProperty Name="CAJ_Descripcion" ColumnName="CAJ_Descripcion" />
+                <ScalarProperty Name="CAJ_TipoIdentificacion" ColumnName="CAJ_TipoIdentificacion" />
+                <ScalarProperty Name="CAJ_EPC" ColumnName="CAJ_EPC" />
+                <ScalarProperty Name="CAJ_Dato1" ColumnName="CAJ_Dato1" />
+                <ScalarProperty Name="CAJ_Dato2" ColumnName="CAJ_Dato2" />
+                <ScalarProperty Name="CAJ_FechaRegistro" ColumnName="CAJ_FechaRegistro" />
+                <ScalarProperty Name="CAJ_Estatus" ColumnName="CAJ_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_CAJA_ARTICULO">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_CAJA_ARTICULO">
+              <MappingFragment StoreEntitySet="RFID_CAJA_ARTICULO">
+                <ScalarProperty Name="CAJ_Clave" ColumnName="CAJ_Clave" />
+                <ScalarProperty Name="ART_Clave" ColumnName="ART_Clave" />
+                <ScalarProperty Name="RCA_Cantidad" ColumnName="RCA_Cantidad" />
+                <ScalarProperty Name="RCA_Dato1" ColumnName="RCA_Dato1" />
+                <ScalarProperty Name="RCA_Dato2" ColumnName="RCA_Dato2" />
+                <ScalarProperty Name="RCA_FechaRegistro" ColumnName="RCA_FechaRegistro" />
+                <ScalarProperty Name="RCA_Estatus" ColumnName="RCA_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_CUARENTENA">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_CUARENTENA">
+              <MappingFragment StoreEntitySet="RFID_CUARENTENA">
+                <ScalarProperty Name="CUA_Asignado" ColumnName="CUA_Asignado" />
+                <ScalarProperty Name="CUA_FecInicio" ColumnName="CUA_FecInicio" />
+                <ScalarProperty Name="CUA_FecFin" ColumnName="CUA_FecFin" />
+                <ScalarProperty Name="CUA_Dato1" ColumnName="CUA_Dato1" />
+                <ScalarProperty Name="CUA_Dato2" ColumnName="CUA_Dato2" />
+                <ScalarProperty Name="CUA_FechaRegistro" ColumnName="CUA_FechaRegistro" />
+                <ScalarProperty Name="CUA_Estatus" ColumnName="CUA_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_ESPERADO">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_ESPERADO">
+              <MappingFragment StoreEntitySet="RFID_ESPERADO">
+                <ScalarProperty Name="ESP_Id" ColumnName="ESP_Id" />
+                <ScalarProperty Name="FOL_Folio" ColumnName="FOL_Folio" />
+                <ScalarProperty Name="ESP_Producto" ColumnName="ESP_Producto" />
+                <ScalarProperty Name="ESP_Cantidad" ColumnName="ESP_Cantidad" />
+                <ScalarProperty Name="ESP_NS" ColumnName="ESP_NS" />
+                <ScalarProperty Name="ESP_LO" ColumnName="ESP_LO" />
+                <ScalarProperty Name="ESP_FC" ColumnName="ESP_FC" />
+                <ScalarProperty Name="ESP_IDE" ColumnName="ESP_IDE" />
+                <ScalarProperty Name="ESP_Dato1" ColumnName="ESP_Dato1" />
+                <ScalarProperty Name="ESP_Dato2" ColumnName="ESP_Dato2" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_ESPERADOS_PALLET">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_ESPERADOS_PALLET">
+              <MappingFragment StoreEntitySet="RFID_ESPERADOS_PALLET">
+                <ScalarProperty Name="ESPP_Id" ColumnName="ESPP_Id" />
+                <ScalarProperty Name="FOL_Folio" ColumnName="FOL_Folio" />
+                <ScalarProperty Name="ESPP_Cantidad" ColumnName="ESPP_Cantidad" />
+                <ScalarProperty Name="ESPP_Clave" ColumnName="ESPP_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_FOLIO_LECTURAS">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_FOLIO_LECTURAS">
+              <MappingFragment StoreEntitySet="RFID_FOLIO_LECTURAS">
+                <ScalarProperty Name="FOL_Folio" ColumnName="FOL_Folio" />
+                <ScalarProperty Name="FOL_CampoLibre" ColumnName="FOL_CampoLibre" />
+                <ScalarProperty Name="FOL_TipoProceso" ColumnName="FOL_TipoProceso" />
+                <ScalarProperty Name="FOL_Sentido" ColumnName="FOL_Sentido" />
+                <ScalarProperty Name="FOL_ControlBaliza" ColumnName="FOL_ControlBaliza" />
+                <ScalarProperty Name="FOL_Match" ColumnName="FOL_Match" />
+                <ScalarProperty Name="FOL_Trazabilidad" ColumnName="FOL_Trazabilidad" />
+                <ScalarProperty Name="FOL_Validador" ColumnName="FOL_Validador" />
+                <ScalarProperty Name="FOL_FiltroPallet" ColumnName="FOL_FiltroPallet" />
+                <ScalarProperty Name="FOL_Estatus" ColumnName="FOL_Estatus" />
+                <ScalarProperty Name="FOL_FechaInicio" ColumnName="FOL_FechaInicio" />
+                <ScalarProperty Name="FOL_FechaFin" ColumnName="FOL_FechaFin" />
+                <ScalarProperty Name="INS_Clave" ColumnName="INS_Clave" />
+                <ScalarProperty Name="ALM_Clave" ColumnName="ALM_Clave" />
+                <ScalarProperty Name="ZON_Clave" ColumnName="ZON_Clave" />
+                <ScalarProperty Name="USU_Clave_Inicio" ColumnName="USU_Clave_Inicio" />
+                <ScalarProperty Name="USU_Clave_Fin" ColumnName="USU_Clave_Fin" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_INSTALACION">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_INSTALACION">
+              <MappingFragment StoreEntitySet="RFID_INSTALACION">
+                <ScalarProperty Name="INS_Clave" ColumnName="INS_Clave" />
+                <ScalarProperty Name="INS_Descripcion" ColumnName="INS_Descripcion" />
+                <ScalarProperty Name="INS_Dato1" ColumnName="INS_Dato1" />
+                <ScalarProperty Name="INS_Dato2" ColumnName="INS_Dato2" />
+                <ScalarProperty Name="INS_FechaRegistro" ColumnName="INS_FechaRegistro" />
+                <ScalarProperty Name="INS_Estatus" ColumnName="INS_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_LECTOR">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_LECTOR">
+              <MappingFragment StoreEntitySet="RFID_LECTOR">
+                <ScalarProperty Name="LEC_MAC" ColumnName="LEC_MAC" />
+                <ScalarProperty Name="LEC_NumeroSerie" ColumnName="LEC_NumeroSerie" />
+                <ScalarProperty Name="LEC_HostName" ColumnName="LEC_HostName" />
+                <ScalarProperty Name="LEC_NumPuertos" ColumnName="LEC_NumPuertos" />
+                <ScalarProperty Name="LEC_LicenciaFab" ColumnName="LEC_LicenciaFab" />
+                <ScalarProperty Name="LEC_Modular" ColumnName="LEC_Modular" />
+                <ScalarProperty Name="LEC_Dato1" ColumnName="LEC_Dato1" />
+                <ScalarProperty Name="LEC_Dato2" ColumnName="LEC_Dato2" />
+                <ScalarProperty Name="LEC_EndPoint" ColumnName="LEC_EndPoint" />
+                <ScalarProperty Name="LEC_EndPoint_sdk" ColumnName="LEC_EndPoint_sdk" />
+                <ScalarProperty Name="LEC_FechaRegistro" ColumnName="LEC_FechaRegistro" />
+                <ScalarProperty Name="LEC_Estatus" ColumnName="LEC_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_LECTURAS">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_LECTURAS">
+              <MappingFragment StoreEntitySet="RFID_LECTURAS">
+                <ScalarProperty Name="LEC_Id" ColumnName="LEC_Id" />
+                <ScalarProperty Name="LEC_Tid" ColumnName="LEC_Tid" />
+                <ScalarProperty Name="LEC_Mac" ColumnName="LEC_Mac" />
+                <ScalarProperty Name="LEC_FechaRegistro" ColumnName="LEC_FechaRegistro" />
+                <ScalarProperty Name="LEC_FechaFin" ColumnName="LEC_FechaFin" />
+                <ScalarProperty Name="LEC_Epc" ColumnName="LEC_Epc" />
+                <ScalarProperty Name="LEC_Type" ColumnName="LEC_Type" />
+                <ScalarProperty Name="LEC_FirstSeenSector" ColumnName="LEC_FirstSeenSector" />
+                <ScalarProperty Name="LEC_LastSeenSector" ColumnName="LEC_LastSeenSector" />
+                <ScalarProperty Name="LEC_Puerto" ColumnName="LEC_Puerto" />
+                <ScalarProperty Name="LEC_Folio" ColumnName="LEC_Folio" />
+                <ScalarProperty Name="LEC_Cantidad" ColumnName="LEC_Cantidad" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_LECTURAS_AG">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_LECTURAS_AG">
+              <MappingFragment StoreEntitySet="RFID_LECTURAS_AG">
+                <ScalarProperty Name="LAG_ID" ColumnName="LAG_ID" />
+                <ScalarProperty Name="LAG_articuloclave" ColumnName="LAG_articuloclave" />
+                <ScalarProperty Name="LAG_descripcion" ColumnName="LAG_descripcion" />
+                <ScalarProperty Name="LAG_cantidad" ColumnName="LAG_cantidad" />
+                <ScalarProperty Name="LAG_fechar" ColumnName="LAG_fechar" />
+                <ScalarProperty Name="LAG_ns" ColumnName="LAG_ns" />
+                <ScalarProperty Name="LAG_lote" ColumnName="LAG_lote" />
+                <ScalarProperty Name="LAG_fechacaducidad" ColumnName="LAG_fechacaducidad" />
+                <ScalarProperty Name="LAG_es" ColumnName="LAG_es" />
+                <ScalarProperty Name="LAG_instalacion" ColumnName="LAG_instalacion" />
+                <ScalarProperty Name="LAG_almacen" ColumnName="LAG_almacen" />
+                <ScalarProperty Name="LAG_zona" ColumnName="LAG_zona" />
+                <ScalarProperty Name="LAG_identificador" ColumnName="LAG_identificador" />
+                <ScalarProperty Name="LAG_MacAddress" ColumnName="LAG_MacAddress" />
+                <ScalarProperty Name="LAG_combinado" ColumnName="LAG_combinado" />
+                <ScalarProperty Name="LAG_usuario" ColumnName="LAG_usuario" />
+                <ScalarProperty Name="LAG_Folio" ColumnName="LAG_Folio" />
+                <ScalarProperty Name="LAG_Dato1" ColumnName="LAG_Dato1" />
+                <ScalarProperty Name="LAG_Dato2" ColumnName="LAG_Dato2" />
+                <ScalarProperty Name="LAG_Dato3" ColumnName="LAG_Dato3" />
+                <ScalarProperty Name="LAG_Dato4" ColumnName="LAG_Dato4" />
+                <ScalarProperty Name="LAG_epc" ColumnName="LAG_epc" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_LECTURAS_PALLET">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_LECTURAS_PALLET">
+              <MappingFragment StoreEntitySet="RFID_LECTURAS_PALLET">
+                <ScalarProperty Name="RLP_Id" ColumnName="RLP_Id" />
+                <ScalarProperty Name="RLP_Clave" ColumnName="RLP_Clave" />
+                <ScalarProperty Name="RLP_Descripcion" ColumnName="RLP_Descripcion" />
+                <ScalarProperty Name="RLP_Identificador" ColumnName="RLP_Identificador" />
+                <ScalarProperty Name="RLP_IdLectura" ColumnName="RLP_IdLectura" />
+                <ScalarProperty Name="RLP_Cantidad" ColumnName="RLP_Cantidad" />
+                <ScalarProperty Name="RLP_Sentido" ColumnName="RLP_Sentido" />
+                <ScalarProperty Name="RLP_Instalacion" ColumnName="RLP_Instalacion" />
+                <ScalarProperty Name="RLP_Almacen" ColumnName="RLP_Almacen" />
+                <ScalarProperty Name="RLP_Zona" ColumnName="RLP_Zona" />
+                <ScalarProperty Name="RLP_Usuario" ColumnName="RLP_Usuario" />
+                <ScalarProperty Name="RLP_FechaRegistro" ColumnName="RLP_FechaRegistro" />
+                <ScalarProperty Name="RLP_Dato1" ColumnName="RLP_Dato1" />
+                <ScalarProperty Name="RLP_Dato2" ColumnName="RLP_Dato2" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_MAPA">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_MAPA">
+              <MappingFragment StoreEntitySet="RFID_MAPA">
+                <ScalarProperty Name="MAP_Id" ColumnName="MAP_Id" />
+                <ScalarProperty Name="INS_Clave" ColumnName="INS_Clave" />
+                <ScalarProperty Name="ALM_Clave" ColumnName="ALM_Clave" />
+                <ScalarProperty Name="ZON_Clave" ColumnName="ZON_Clave" />
+                <ScalarProperty Name="LEC_MAC" ColumnName="LEC_MAC" />
+                <ScalarProperty Name="LEC_IdPuerto" ColumnName="LEC_IdPuerto" />
+                <ScalarProperty Name="MAP_Dato1" ColumnName="MAP_Dato1" />
+                <ScalarProperty Name="MAP_Dato2" ColumnName="MAP_Dato2" />
+                <ScalarProperty Name="MAP_FechaRegistro" ColumnName="MAP_FechaRegistro" />
+                <ScalarProperty Name="MAP_Estatus" ColumnName="MAP_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_PALLET">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_PALLET">
+              <MappingFragment StoreEntitySet="RFID_PALLET">
+                <ScalarProperty Name="PAL_Clave" ColumnName="PAL_Clave" />
+                <ScalarProperty Name="PAL_Descripcion" ColumnName="PAL_Descripcion" />
+                <ScalarProperty Name="PAL_TipoIdentificacion" ColumnName="PAL_TipoIdentificacion" />
+                <ScalarProperty Name="PAL_EPC" ColumnName="PAL_EPC" />
+                <ScalarProperty Name="PAL_Dato1" ColumnName="PAL_Dato1" />
+                <ScalarProperty Name="PAL_Dato2" ColumnName="PAL_Dato2" />
+                <ScalarProperty Name="PAL_FechaRegistro" ColumnName="PAL_FechaRegistro" />
+                <ScalarProperty Name="PAL_Estatus" ColumnName="PAL_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_PALLET_ARTICULO">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_PALLET_ARTICULO">
+              <MappingFragment StoreEntitySet="RFID_PALLET_ARTICULO">
+                <ScalarProperty Name="RPA_Id" ColumnName="RPA_Id" />
+                <ScalarProperty Name="PAL_Clave" ColumnName="PAL_Clave" />
+                <ScalarProperty Name="ART_Clave" ColumnName="ART_Clave" />
+                <ScalarProperty Name="TOR_Clave" ColumnName="TOR_Clave" />
+                <ScalarProperty Name="RPA_Lote" ColumnName="RPA_Lote" />
+                <ScalarProperty Name="RPA_Fec_Caducidad" ColumnName="RPA_Fec_Caducidad" />
+                <ScalarProperty Name="RPA_NumSerie" ColumnName="RPA_NumSerie" />
+                <ScalarProperty Name="RPA_Cantidad" ColumnName="RPA_Cantidad" />
+                <ScalarProperty Name="RPA_Dato1" ColumnName="RPA_Dato1" />
+                <ScalarProperty Name="RPA_Dato2" ColumnName="RPA_Dato2" />
+                <ScalarProperty Name="RPA_FechaRegistro" ColumnName="RPA_FechaRegistro" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_PALLET_CAJA">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_PALLET_CAJA">
+              <MappingFragment StoreEntitySet="RFID_PALLET_CAJA">
+                <ScalarProperty Name="PAL_Clave" ColumnName="PAL_Clave" />
+                <ScalarProperty Name="CAJ_Clave" ColumnName="CAJ_Clave" />
+                <ScalarProperty Name="RPC_Cantidad" ColumnName="RPC_Cantidad" />
+                <ScalarProperty Name="RPC_Dato1" ColumnName="RPC_Dato1" />
+                <ScalarProperty Name="RPC_Dato2" ColumnName="RPC_Dato2" />
+                <ScalarProperty Name="RPC_FechaRegistro" ColumnName="RPC_FechaRegistro" />
+                <ScalarProperty Name="RPC_Estatus" ColumnName="RPC_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_TID">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_TID">
+              <MappingFragment StoreEntitySet="RFID_TID">
+                <ScalarProperty Name="TID_Clave" ColumnName="TID_Clave" />
+                <ScalarProperty Name="TID_Asignado" ColumnName="TID_Asignado" />
+                <ScalarProperty Name="TID_NumSerie" ColumnName="TID_NumSerie" />
+                <ScalarProperty Name="TID_Dato1" ColumnName="TID_Dato1" />
+                <ScalarProperty Name="TID_Dato2" ColumnName="TID_Dato2" />
+                <ScalarProperty Name="TID_FechaRegistro" ColumnName="TID_FechaRegistro" />
+                <ScalarProperty Name="TID_Estatus" ColumnName="TID_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_TIPO_ORDENAMIENTO">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_TIPO_ORDENAMIENTO">
+              <MappingFragment StoreEntitySet="RFID_TIPO_ORDENAMIENTO">
+                <ScalarProperty Name="TOR_Clave" ColumnName="TOR_Clave" />
+                <ScalarProperty Name="TOR_Descripcion" ColumnName="TOR_Descripcion" />
+                <ScalarProperty Name="TOR_Dato1" ColumnName="TOR_Dato1" />
+                <ScalarProperty Name="TOR_FechaRegistro" ColumnName="TOR_FechaRegistro" />
+                <ScalarProperty Name="TOR_Estatus" ColumnName="TOR_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RFID_ZONA">
+            <EntityTypeMapping TypeName="BD_TCModel.RFID_ZONA">
+              <MappingFragment StoreEntitySet="RFID_ZONA">
+                <ScalarProperty Name="INS_Clave" ColumnName="INS_Clave" />
+                <ScalarProperty Name="ALM_Clave" ColumnName="ALM_Clave" />
+                <ScalarProperty Name="ZON_Clave" ColumnName="ZON_Clave" />
+                <ScalarProperty Name="ZON_Descripcion" ColumnName="ZON_Descripcion" />
+                <ScalarProperty Name="ZON_Dato1" ColumnName="ZON_Dato1" />
+                <ScalarProperty Name="ZON_Dato2" ColumnName="ZON_Dato2" />
+                <ScalarProperty Name="ZON_FechaRegistro" ColumnName="ZON_FechaRegistro" />
+                <ScalarProperty Name="ZON_Estatus" ColumnName="ZON_Estatus" />
+                <ScalarProperty Name="USU_Clave" ColumnName="USU_Clave" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SEG_LICENCIAS">
+            <EntityTypeMapping TypeName="BD_TCModel.SEG_LICENCIAS">
+              <MappingFragment StoreEntitySet="SEG_LICENCIAS">
+                <ScalarProperty Name="LIC_LicenciaID" ColumnName="LIC_LicenciaID" />
+                <ScalarProperty Name="LIC_UsuarioID" ColumnName="LIC_UsuarioID" />
+                <ScalarProperty Name="LIC_ClaveLicencia" ColumnName="LIC_ClaveLicencia" />
+                <ScalarProperty Name="LIC_TipoLicencia" ColumnName="LIC_TipoLicencia" />
+                <ScalarProperty Name="LIC_Activa" ColumnName="LIC_Activa" />
+                <ScalarProperty Name="LIC_FechaCreacion" ColumnName="LIC_FechaCreacion" />
+                <ScalarProperty Name="LIC_UltimaActualizacion" ColumnName="LIC_UltimaActualizacion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SEG_LogInicioSesion">
+            <EntityTypeMapping TypeName="BD_TCModel.SEG_LogInicioSesion">
+              <MappingFragment StoreEntitySet="SEG_LogInicioSesion">
+                <ScalarProperty Name="LOG_LogID" ColumnName="LOG_LogID" />
+                <ScalarProperty Name="LOG_UsuarioID" ColumnName="LOG_UsuarioID" />
+                <ScalarProperty Name="LOG_DireccionIP" ColumnName="LOG_DireccionIP" />
+                <ScalarProperty Name="LOG_FechaInicioSesion" ColumnName="LOG_FechaInicioSesion" />
+                <ScalarProperty Name="LOG_Exitoso" ColumnName="LOG_Exitoso" />
+                <ScalarProperty Name="LOG_MensajeError" ColumnName="LOG_MensajeError" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SEG_PERMISOS">
+            <EntityTypeMapping TypeName="BD_TCModel.SEG_PERMISOS">
+              <MappingFragment StoreEntitySet="SEG_PERMISOS">
+                <ScalarProperty Name="PER_PermisoID" ColumnName="PER_PermisoID" />
+                <ScalarProperty Name="PER_NombrePermiso" ColumnName="PER_NombrePermiso" />
+                <ScalarProperty Name="PER_Descripcion" ColumnName="PER_Descripcion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SEG_ROLES">
+            <EntityTypeMapping TypeName="BD_TCModel.SEG_ROLES">
+              <MappingFragment StoreEntitySet="SEG_ROLES">
+                <ScalarProperty Name="ROL_RolID" ColumnName="ROL_RolID" />
+                <ScalarProperty Name="ROL_NombreRol" ColumnName="ROL_NombreRol" />
+                <ScalarProperty Name="ROL_Descripcion" ColumnName="ROL_Descripcion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SEG_USUARIOS">
+            <EntityTypeMapping TypeName="BD_TCModel.SEG_USUARIOS">
+              <MappingFragment StoreEntitySet="SEG_USUARIOS">
+                <ScalarProperty Name="USU_UsuarioID" ColumnName="USU_UsuarioID" />
+                <ScalarProperty Name="USU_NombreUsuario" ColumnName="USU_NombreUsuario" />
+                <ScalarProperty Name="USU_ContraseñaHash" ColumnName="USU_ContraseñaHash" />
+                <ScalarProperty Name="USU_Activo" ColumnName="USU_Activo" />
+                <ScalarProperty Name="USU_FechaCreacion" ColumnName="USU_FechaCreacion" />
+                <ScalarProperty Name="USU_UltimaActualizacion" ColumnName="USU_UltimaActualizacion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <AssociationSetMapping Name="SEG_ROLESPERMISOS" TypeName="BD_TCModel.SEG_ROLESPERMISOS" StoreEntitySet="SEG_ROLESPERMISOS">
+            <EndProperty Name="SEG_PERMISOS">
+              <ScalarProperty Name="PER_PermisoID" ColumnName="RP_PermisoID" />
+            </EndProperty>
+            <EndProperty Name="SEG_ROLES">
+              <ScalarProperty Name="ROL_RolID" ColumnName="RP_RolID" />
+            </EndProperty>
+          </AssociationSetMapping>
+          <AssociationSetMapping Name="SEG_USUARIOSROLES" TypeName="BD_TCModel.SEG_USUARIOSROLES" StoreEntitySet="SEG_USUARIOSROLES">
+            <EndProperty Name="SEG_ROLES">
+              <ScalarProperty Name="ROL_RolID" ColumnName="UR_RolID" />
+            </EndProperty>
+            <EndProperty Name="SEG_USUARIOS">
+              <ScalarProperty Name="USU_UsuarioID" ColumnName="UR_UsuarioID" />
+            </EndProperty>
+          </AssociationSetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Ninguno" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

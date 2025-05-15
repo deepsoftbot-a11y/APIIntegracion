@@ -1,0 +1,125 @@
+﻿using Autofac;
+using Autofac.Integration.WebApi;
+using System.Reflection;
+using System.Web.Http;
+using MediatR;
+using AppAPITecnipesaConnect.Applicacion.Lecturas;
+using AppAPITecnipesaConnect.Applicacion.Ubicaciones;
+using AppAPITecnipesaConnect.Applicacion.UseCase;
+using AppAPITecnipesaConnect.Applicacion.Usuarios;
+using AppAPITecnipesaConnect.Domain.IRepository;
+using AppAPITecnipesaConnect.Domain.Lecturas.Mapper;
+using AppAPITecnipesaConnect.Domain.Productos.Mapper;
+using AppAPITecnipesaConnect.Domain.Ubicaciones.Mapper;
+using AppAPITecnipesaConnect.Domain.Usuarios.Mapper;
+using AppAPITecnipesaConnect.Infrastructure.Lecturas;
+using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using AppAPITecnipesaConnect.Infrastructure.Ubicaciones;
+using AppAPITecnipesaConnect.Infrastructure.Usuarios;
+using AppAPITecnipesaConnect.Infrastructure.Repositories;
+using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
+using AppAPITecnipesaConnect.Domain.Ubicaciones.Interfaces;
+using FluentValidation;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
+using AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados;
+using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadosByFolio;
+using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadoById;
+using AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarDuplicados;
+using AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarFolios;
+using AppAPITecnipesaConnect.Domain.Esperados.Interfaces;
+using Serilog;
+using AppAPITecnipesaConnect.Domain.Productos.DTOs;
+using System.Linq;
+
+namespace AppAPITecnipesaConnect
+{
+    public static class AutofacConfig
+    {
+        public static void Configure()
+        {
+            var builder = new ContainerBuilder();
+
+            // Registrar controladores Web API
+            builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
+
+            // Obtener el ensamblado actual y los ensamblados referenciados
+            var assemblies = new[]
+            {
+                Assembly.GetExecutingAssembly(),
+                typeof(IMediator).Assembly,
+                typeof(ProductoAddDto).Assembly
+            };
+
+            // Registrar todos los Handlers de MediatR de los ensamblados específicos
+            builder.RegisterAssemblyTypes(assemblies)
+                .AsClosedTypesOf(typeof(IRequestHandler<,>))
+                .AsImplementedInterfaces()
+                .InstancePerLifetimeScope();
+
+            builder.RegisterAssemblyTypes(assemblies)
+                .AsClosedTypesOf(typeof(INotificationHandler<>))
+                .AsImplementedInterfaces()
+                .InstancePerLifetimeScope();
+
+            // Registrar MediatR
+            builder.RegisterType<Mediator>().As<IMediator>().InstancePerLifetimeScope();
+
+            builder.Register<ServiceFactory>(ctx =>
+            {
+                var c = ctx.Resolve<IComponentContext>();
+                return t => c.Resolve(t);
+            });
+
+            // Registrar Logger con contexto específico
+            builder.Register(c => Log.ForContext<ILogger>())
+                .As<ILogger>()
+                .InstancePerLifetimeScope();
+
+            // Registrar Repositorios
+            builder.RegisterType<ProductoRepository>().As<IProductoRepository>().InstancePerLifetimeScope();
+            builder.RegisterType<ZonaRepository>().As<ITRepository<RFID_ZONA>>().InstancePerLifetimeScope();
+            builder.RegisterType<UsuarioRepository>().As<ITRepository<SEG_USUARIOS>>().InstancePerLifetimeScope();
+            builder.RegisterType<ProcesoLecturasRepository>().As<IProcesoLecturasRepository>().InstancePerLifetimeScope();
+            builder.RegisterType<LecturasCatalogoRepository>().As<ITRepository<RFID_LECTURAS_AG>>().InstancePerLifetimeScope();
+            builder.RegisterType<LecturasTagRepository>().As<ITRepository<RFID_LECTURAS>>().InstancePerLifetimeScope();
+            builder.RegisterType<UbicacionRepository>().As<IUbicacionRepository>().InstancePerLifetimeScope();
+
+            // Contexto de base de datos
+            builder.RegisterType<BD_TCEntities>().AsSelf().InstancePerLifetimeScope();
+
+            // Registrar Mappers
+            builder.RegisterType<MapProductos>().AsSelf().InstancePerLifetimeScope();
+            builder.RegisterType<MapZonas>().AsSelf().InstancePerLifetimeScope();
+            builder.RegisterType<MapUsuarios>().AsSelf().InstancePerLifetimeScope();
+            builder.RegisterType<MapProcesoLectura>().AsSelf().InstancePerLifetimeScope();
+            builder.RegisterType<MapLecturas>().AsSelf().InstancePerLifetimeScope();
+            builder.RegisterType<MapEsperado>().AsSelf().InstancePerLifetimeScope();
+
+            // Registrar Casos de Uso
+            builder.RegisterType<ReadingAndProcess>().AsSelf().InstancePerLifetimeScope();
+            builder.RegisterType<GetZona>().AsSelf().InstancePerLifetimeScope();
+            builder.RegisterType<GetUsuarios>().AsSelf().InstancePerLifetimeScope();
+            builder.RegisterType<ReadProceso>().AsSelf().InstancePerLifetimeScope();
+            builder.RegisterType<ReadFaltantes>().AsSelf().InstancePerLifetimeScope();
+
+            // Registrar Validadores de manera genérica
+            builder.RegisterAssemblyTypes(assemblies)
+                .Where(t => t.IsClosedTypeOf(typeof(IValidator<>)))
+                .AsImplementedInterfaces()
+                .InstancePerLifetimeScope();
+
+            // Registrar dependencias de Esperados
+            builder.RegisterType<CreateEsperadosCommand>().As<ICreateEsperadosCommand>().InstancePerLifetimeScope();
+            builder.RegisterType<GetEsperadosByFolioQuery>().As<IGetEsperadosByFolioQuery>().InstancePerLifetimeScope();
+            builder.RegisterType<GetEsperadoByIdQuery>().As<IGetEsperadoByIdQuery>().InstancePerLifetimeScope();
+            builder.RegisterType<EsperadosRepository>().As<IEsperadosRepository>().InstancePerLifetimeScope();
+            builder.RegisterType<VerificarDuplicadosEsperadosQuery>().As<IVerificarDuplicadosEsperadosQuery>().InstancePerLifetimeScope();
+            builder.RegisterType<VerificarFoliosExistentesQuery>().As<IVerificarFoliosExistentesQuery>().InstancePerLifetimeScope();
+
+            var container = builder.Build();
+            var resolver = new AutofacWebApiDependencyResolver(container);
+            GlobalConfiguration.Configuration.DependencyResolver = resolver;
+        }
+    }
+}

@@ -1,0 +1,235 @@
+﻿using System;
+using System.Threading.Tasks;
+using System.Web.Http;
+using AppAPITecnipesaConnect.Application.Productos.Queries;
+using AppAPITecnipesaConnect.Application.Productos.Commands;
+using MediatR;
+using Serilog;
+using System.Linq;
+using AppAPITecnipesaConnect.Domain.Productos.DTOs;
+using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using System.Collections.Generic;
+using FluentValidation;
+using AppAPITecnipesaConnect.Domain.Productos.Validators;
+using System.Net;
+
+namespace AppAPITecnipesaConnect.Controllers
+{
+    /// <summary>
+    /// Controlador para la gestión de productos
+    /// </summary>
+    public class ProductoController : ApiController
+    {
+        private readonly IMediator _mediator;
+        private readonly ILogger _logger;
+        private readonly IValidator<ProductoAddDto> _productoValidator;
+
+        /// <summary>
+        /// Constructor del controlador de productos
+        /// </summary>
+        /// <param name="mediator">Instancia de MediatR para el manejo de comandos y consultas</param>
+        /// <param name="productoValidator">Validador de productos</param>
+        public ProductoController(IMediator mediator, IValidator<ProductoAddDto> productoValidator)
+        {
+            _mediator = mediator;
+            _logger = Log.ForContext<ProductoController>();
+            _productoValidator = productoValidator;
+        }
+
+        /// <summary>
+        /// Obtiene todos los productos disponibles
+        /// </summary>
+        /// <returns>Lista de productos con sus detalles</returns>
+        /// <response code="200">Lista de productos obtenida exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// 
+        [HttpGet]
+        public async Task<IHttpActionResult> Get()
+        {
+            try
+            {
+                _logger.Information("Iniciando obtención de todos los productos");
+
+                var query = new GetAllProductsQuery();
+                var productos = await _mediator.Send(query);
+
+                _logger.Information("Se encontraron {Cantidad} productos", productos?.Count() ?? 0);
+                return Ok(productos);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al obtener productos");
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Crea un nuevo producto
+        /// </summary>
+        /// <param name="producto">Datos del producto a crear</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <response code="200">Producto creado exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        [HttpPost]
+        public async Task<IHttpActionResult> Create([FromBody] ProductoAddDto producto)
+        {
+            try
+            {
+                _logger.Information("Iniciando creación de nuevo producto");
+
+                var validationResult = _productoValidator.Validate(producto);
+                if (!validationResult.IsValid)
+                {
+                    _logger.Warning("Validación fallida: {Errores}", string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+                    return BadRequest(string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+                }
+
+                var command = new CreateProductoCommand(producto);
+                var result = await _mediator.Send(command);
+
+                if (result)
+                {
+                    _logger.Information("Producto creado exitosamente");
+                    return Ok();
+                }
+
+                _logger.Warning("No se pudo crear el producto");
+                return BadRequest("No se pudo crear el producto");
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al crear el producto");
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Crea múltiples productos
+        /// </summary>
+        /// <param name="productos">Lista de productos a crear</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <response code="200">Productos creados exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        [HttpPost]
+        public async Task<IHttpActionResult> CreateBulk([FromBody] List<ProductoAddDto> productos)
+        {
+            try
+            {
+                _logger.Information("Iniciando creación de {Cantidad} productos", productos?.Count ?? 0);
+                
+                // Validar cada producto
+                var errores = new List<string>();
+                foreach (var producto in productos)
+                {
+                    var validationResult = await _productoValidator.ValidateAsync(producto);
+                    if (!validationResult.IsValid)
+                    {
+                        errores.AddRange(validationResult.Errors.Select(e => e.ErrorMessage));
+                    }
+                }
+
+                if (errores.Any())
+                {
+                    _logger.Warning("Validación fallida para {Cantidad} productos", errores.Count);
+                    return Content(HttpStatusCode.BadRequest, new { Errores = errores });
+                }
+                
+                var command = new CreateProductosBulkCommand(productos);
+                var result = await _mediator.Send(command);
+                
+                if (result)
+                {
+                    _logger.Information("Productos creados exitosamente");
+                    return Ok("Productos creados exitosamente");
+                }
+                
+                _logger.Warning("No se pudieron crear los productos");
+                return BadRequest("No se pudieron crear los productos");
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al crear los productos");
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Actualiza un producto existente
+        /// </summary>
+        /// <param name="producto">Datos del producto a actualizar</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <response code="200">Producto actualizado exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        [HttpPut]
+        public async Task<IHttpActionResult> Update([FromBody] ProductoAddDto producto)
+        {
+            try
+            {
+                _logger.Information("Iniciando actualización del producto");
+
+                var validationResult = _productoValidator.Validate(producto);
+                if (!validationResult.IsValid)
+                {
+                    _logger.Warning("Validación fallida: {Errores}", string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+                    return BadRequest(string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+                }
+
+                var command = new UpdateProductoCommand(producto);
+                var result = await _mediator.Send(command);
+
+                if (result)
+                {
+                    _logger.Information("Producto actualizado exitosamente");
+                    return Ok();
+                }
+                
+                _logger.Warning("No se pudo actualizar el producto");
+                return BadRequest("No se pudo actualizar el producto");
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al actualizar el producto");
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Elimina un producto existente
+        /// </summary>
+        /// <param name="id">ID del producto a eliminar</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <response code="200">Producto eliminado exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        [HttpDelete]
+        [Route("api/producto/Delete")]
+        public async Task<IHttpActionResult> Delete(string id)
+        {
+            try
+            {
+                _logger.Information("Iniciando eliminación del producto con ID: {Id}", id);
+
+                var command = new DeleteProductoCommand(id);
+                var result = await _mediator.Send(command);
+
+                if (result)
+                {
+                    _logger.Information("Producto eliminado exitosamente");
+                    return Ok();
+                }
+
+                _logger.Warning("No se pudo eliminar el producto");
+                return BadRequest("No se pudo eliminar el producto");
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al eliminar el producto");
+                return BadRequest(ex.Message);
+            }
+        }
+    }
+}
