@@ -1,10 +1,14 @@
-using System;
-using System.Collections.Generic;
-using System.Data.Entity;
-using System.Linq;
-using System.Threading.Tasks;
+using AppAPITecnipesaConnect.Domain.Esperados.DTOs;
 using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Web.Configuration;
 
 namespace AppAPITecnipesaConnect.Infrastructure.Repositories
 {
@@ -29,6 +33,58 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             }
         }
 
+        //agregar metodo para consultar informacion del producto
+
+        public EsperadoCreateDto FindByParam(EsperadoCreateDto dto)
+        {
+            // Validar que Clave sea obligatorio
+            if (string.IsNullOrWhiteSpace(dto.Producto))
+                throw new Exception("El parámetro Clave es obligatorio.");
+
+            // Buscar primero en RFID_TID
+            var tidResult = _context.RFID_TID
+                .Where(t =>
+                    (dto.Lote == null || t.TID_Asignado.Contains(dto.Lote)) &&
+                    (dto.Identificador == null || t.TID_Clave.Contains(dto.Identificador)) &&
+                    (dto.NS == null || t.TID_NumSerie.Contains(dto.NS)) &&
+                    (dto.Dato1 == null || t.TID_Dato1.Contains(dto.Dato1)) &&
+                    (dto.Dato2 == null || t.TID_Dato2.Contains(dto.Dato2))
+                )
+                .Select(t => new EsperadoCreateDto
+                {
+                    Identificador = t.TID_Clave,
+                    NS = t.TID_NumSerie,
+                    Dato1 = t.TID_Dato1,
+                    Dato2 = t.TID_Dato2
+                })
+                .FirstOrDefault();
+
+            if (tidResult != null)
+                return tidResult;
+
+            // Si no hay resultado en TID, buscar en RFID_ARTICULO_EPC
+            var epcResult = _context.RFID_ARTICULO_EPC
+                .Where(a =>
+                    (dto.Lote == null || a.ART_Clave.Contains(dto.Lote)) &&
+                    (dto.Identificador == null || a.EPC_EPC.Contains(dto.Identificador)) &&
+                    (dto.Lote == null || a.EPC_LOTE.Contains(dto.Lote)) &&
+                    (dto.CAD == null || (a.EPC_Fec_Caducidad != null && a.EPC_Fec_Caducidad.Value.ToString("yyyy-MM-dd").Contains(dto.CAD))) &&
+                    (dto.Dato1 == null || a.EPC_Dato1.Contains(dto.Dato1)) &&
+                    (dto.Dato2 == null || a.EPC_Dato2.Contains(dto.Dato2))
+                )
+                .Select(a => new EsperadoCreateDto
+                {
+                    Identificador = a.EPC_EPC,
+                    CAD = a.EPC_Fec_Caducidad.HasValue ? a.EPC_Fec_Caducidad.Value.ToString("yyyy-MM-dd") : null,
+                    Lote = a.EPC_LOTE,
+                    Dato1 = a.EPC_Dato1,
+                    Dato2 = a.EPC_Dato2
+                })
+                .FirstOrDefault();
+
+            return epcResult;
+        }
+
         public async Task<RFID_ARTICULO> GetByIdAsync(string id)
         {
             try
@@ -40,7 +96,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 throw new Exception("Error al obtener el producto por ID: " + ex.Message);
             }
         }
-
+                
         public async Task<RFID_ARTICULO> AddAsync(RFID_ARTICULO producto)
         {
             try

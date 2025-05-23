@@ -467,18 +467,6 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__RFID_ESPE__FOL_F__2739D489">
-          <End Role="RFID_FOLIO_LECTURAS" Type="Self.RFID_FOLIO_LECTURAS" Multiplicity="1" />
-          <End Role="RFID_ESPERADOS_PALLET" Type="Self.RFID_ESPERADOS_PALLET" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="RFID_FOLIO_LECTURAS">
-              <PropertyRef Name="FOL_Folio" />
-            </Principal>
-            <Dependent Role="RFID_ESPERADOS_PALLET">
-              <PropertyRef Name="FOL_Folio" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK__RFID_ESPE__FOL_F__556C4A3B">
           <End Role="RFID_FOLIO_LECTURAS" Type="Self.RFID_FOLIO_LECTURAS" Multiplicity="1" />
           <End Role="RFID_ESPERADO" Type="Self.RFID_ESPERADO" Multiplicity="*" />
@@ -491,7 +479,19 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__RFID_PALL__ART_C__2CF2ADDF">
+        <Association Name="FK__RFID_ESPE__FOL_F__6E01572D">
+          <End Role="RFID_FOLIO_LECTURAS" Type="Self.RFID_FOLIO_LECTURAS" Multiplicity="1" />
+          <End Role="RFID_ESPERADOS_PALLET" Type="Self.RFID_ESPERADOS_PALLET" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="RFID_FOLIO_LECTURAS">
+              <PropertyRef Name="FOL_Folio" />
+            </Principal>
+            <Dependent Role="RFID_ESPERADOS_PALLET">
+              <PropertyRef Name="FOL_Folio" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__RFID_PALL__ART_C__72C60C4A">
           <End Role="RFID_ARTICULO" Type="Self.RFID_ARTICULO" Multiplicity="1" />
           <End Role="RFID_PALLET_ARTICULO" Type="Self.RFID_PALLET_ARTICULO" Multiplicity="*" />
           <ReferentialConstraint>
@@ -581,7 +581,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__SEG_ROLES__RP_Pe__339FAB6E">
+        <Association Name="FK__SEG_ROLES__RP_Pe__7A672E12">
           <End Role="SEG_PERMISOS" Type="Self.SEG_PERMISOS" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
@@ -595,7 +595,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__SEG_ROLES__RP_Ro__3493CFA7">
+        <Association Name="FK__SEG_ROLES__RP_Ro__7B5B524B">
           <End Role="SEG_ROLES" Type="Self.SEG_ROLES" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
@@ -711,6 +711,15 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Function Name="spCON_Coincidencia" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="Clave" Type="nvarchar" Mode="In" />
+          <Parameter Name="Identificador" Type="nvarchar" Mode="In" />
+          <Parameter Name="Lote" Type="nvarchar" Mode="In" />
+          <Parameter Name="Caducidad" Type="nvarchar" Mode="In" />
+          <Parameter Name="NumeroSerie" Type="nvarchar" Mode="In" />
+          <Parameter Name="Dato1" Type="nvarchar" Mode="In" />
+          <Parameter Name="Dato2" Type="nvarchar" Mode="In" />
+        </Function>
         <EntityContainer Name="BD_TCModelStoreContainer">
           <EntitySet Name="RFID_ALMACEN" EntityType="Self.RFID_ALMACEN" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RFID_ARTICULO" EntityType="Self.RFID_ARTICULO" Schema="dbo" store:Type="Tables" />
@@ -764,15 +773,15 @@
             <End Role="RFID_CAJA" EntitySet="RFID_CAJA" />
             <End Role="RFID_CAJA_ARTICULO" EntitySet="RFID_CAJA_ARTICULO" />
           </AssociationSet>
-          <AssociationSet Name="FK__RFID_ESPE__FOL_F__2739D489" Association="Self.FK__RFID_ESPE__FOL_F__2739D489">
-            <End Role="RFID_FOLIO_LECTURAS" EntitySet="RFID_FOLIO_LECTURAS" />
-            <End Role="RFID_ESPERADOS_PALLET" EntitySet="RFID_ESPERADOS_PALLET" />
-          </AssociationSet>
           <AssociationSet Name="FK__RFID_ESPE__FOL_F__556C4A3B" Association="Self.FK__RFID_ESPE__FOL_F__556C4A3B">
             <End Role="RFID_FOLIO_LECTURAS" EntitySet="RFID_FOLIO_LECTURAS" />
             <End Role="RFID_ESPERADO" EntitySet="RFID_ESPERADO" />
           </AssociationSet>
-          <AssociationSet Name="FK__RFID_PALL__ART_C__2CF2ADDF" Association="Self.FK__RFID_PALL__ART_C__2CF2ADDF">
+          <AssociationSet Name="FK__RFID_ESPE__FOL_F__6E01572D" Association="Self.FK__RFID_ESPE__FOL_F__6E01572D">
+            <End Role="RFID_FOLIO_LECTURAS" EntitySet="RFID_FOLIO_LECTURAS" />
+            <End Role="RFID_ESPERADOS_PALLET" EntitySet="RFID_ESPERADOS_PALLET" />
+          </AssociationSet>
+          <AssociationSet Name="FK__RFID_PALL__ART_C__72C60C4A" Association="Self.FK__RFID_PALL__ART_C__72C60C4A">
             <End Role="RFID_ARTICULO" EntitySet="RFID_ARTICULO" />
             <End Role="RFID_PALLET_ARTICULO" EntitySet="RFID_PALLET_ARTICULO" />
           </AssociationSet>
@@ -800,11 +809,11 @@
             <End Role="SEG_USUARIOS" EntitySet="SEG_USUARIOS" />
             <End Role="SEG_LICENCIAS" EntitySet="SEG_LICENCIAS" />
           </AssociationSet>
-          <AssociationSet Name="FK__SEG_ROLES__RP_Pe__339FAB6E" Association="Self.FK__SEG_ROLES__RP_Pe__339FAB6E">
+          <AssociationSet Name="FK__SEG_ROLES__RP_Pe__7A672E12" Association="Self.FK__SEG_ROLES__RP_Pe__7A672E12">
             <End Role="SEG_PERMISOS" EntitySet="SEG_PERMISOS" />
             <End Role="SEG_ROLESPERMISOS" EntitySet="SEG_ROLESPERMISOS" />
           </AssociationSet>
-          <AssociationSet Name="FK__SEG_ROLES__RP_Ro__3493CFA7" Association="Self.FK__SEG_ROLES__RP_Ro__3493CFA7">
+          <AssociationSet Name="FK__SEG_ROLES__RP_Ro__7B5B524B" Association="Self.FK__SEG_ROLES__RP_Ro__7B5B524B">
             <End Role="SEG_ROLES" EntitySet="SEG_ROLES" />
             <End Role="SEG_ROLESPERMISOS" EntitySet="SEG_ROLESPERMISOS" />
           </AssociationSet>
@@ -1642,6 +1651,15 @@
             <End Role="SEG_ROLES" EntitySet="SEG_ROLES" />
             <End Role="SEG_USUARIOS" EntitySet="SEG_USUARIOS" />
           </AssociationSet>
+          <FunctionImport Name="spCON_Coincidencia">
+            <Parameter Name="Clave" Mode="In" Type="String" />
+            <Parameter Name="Identificador" Mode="In" Type="String" />
+            <Parameter Name="Lote" Mode="In" Type="String" />
+            <Parameter Name="Caducidad" Mode="In" Type="String" />
+            <Parameter Name="NumeroSerie" Mode="In" Type="String" />
+            <Parameter Name="Dato1" Mode="In" Type="String" />
+            <Parameter Name="Dato2" Mode="In" Type="String" />
+          </FunctionImport>
         </EntityContainer>
       </Schema>
     </edmx:ConceptualModels>
@@ -2059,6 +2077,7 @@
               <ScalarProperty Name="USU_UsuarioID" ColumnName="UR_UsuarioID" />
             </EndProperty>
           </AssociationSetMapping>
+          <FunctionImportMapping FunctionImportName="spCON_Coincidencia" FunctionName="BD_TCModel.Store.spCON_Coincidencia" />
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

@@ -14,7 +14,7 @@
     <RootNamespace>AppAPITecnipesaConnect</RootNamespace>
     <AssemblyName>AppAPITecnipesaConnect</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-    <UseIISExpress>true</UseIISExpress>
+    <UseIISExpress>false</UseIISExpress>
     <Use64BitIISExpress>true</Use64BitIISExpress>
     <IISExpressSSLPort>44307</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
@@ -334,6 +334,7 @@
     <Compile Include="Domain\Esperados\Interfaces\IEsperadosRepository.cs" />
     <Compile Include="Domain\Esperados\Mappers\EsperadoMapper.cs" />
     <Compile Include="Domain\Esperados\Validators\EsperadoValidator.cs" />
+    <Compile Include="Domain\ProcesoLecturas\DTOs\ControlBalizaDto.cs" />
     <Compile Include="Domain\Productos\Interfaces\IProductoRepository.cs" />
     <Compile Include="Domain\IRepository\ITRepository.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
@@ -521,7 +522,7 @@
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>55400</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>http://localhost:55400/</IISUrl>
+          <IISUrl>http://localhost/AppAPITecnipesaConnect</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>

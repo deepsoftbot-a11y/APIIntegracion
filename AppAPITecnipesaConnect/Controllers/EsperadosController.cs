@@ -41,6 +41,7 @@ namespace AppAPITecnipesaConnect.Controllers
         /// <param name="esperados">Lista de esperados a crear</param>
         /// <returns>Resultado de la operación</returns>
         [HttpPost]
+        [Route("Api/Esperados/ActualizarValidador")]
         public async Task<IHttpActionResult> CreateEsperados([FromBody] List<EsperadoCreateDto> esperados)
         {
             try

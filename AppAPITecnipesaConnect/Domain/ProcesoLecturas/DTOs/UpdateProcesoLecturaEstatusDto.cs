@@ -4,11 +4,12 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs
 {
     public class UpdateProcesoLecturaEstatusDto
     {
-        [Required(ErrorMessage = "El ID de lectura es requerido")]
-        public string IdLectura { get; set; }
-
-        [Required(ErrorMessage = "El estatus es requerido")]
-        [Range(1, 2, ErrorMessage = "El estatus debe ser 1 o 2")]
-        public int Estatus { get; set; }
+        public string ID_Lectura { get; set; }
+        public int? Estado_Lectura { get; set; }
+        public int? Avisador_Acustico { get; set; }
+        public int? Ambar { get; set; }
+        public int? Rojo { get; set; }
+        public int? Verde { get; set; }
+        public int? Azul { get; set; }
     }
 } 

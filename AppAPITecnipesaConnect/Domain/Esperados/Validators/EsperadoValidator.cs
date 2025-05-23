@@ -8,24 +8,24 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Validators
     {
         public EsperadoValidator()
         {
-            RuleFor(x => x.IDLectura)
+            RuleFor(x => x.ID_Lectura)
                 .NotEmpty().WithMessage("El ID de lectura es requerido")
                 .MaximumLength(20).WithMessage("El ID de lectura no debe exceder los 20 caracteres");
 
-            RuleFor(x => x.Clave)
+            RuleFor(x => x.Producto)
                 .NotEmpty().WithMessage("La clave del producto es requerida")
                 .MaximumLength(100).WithMessage("La clave del producto no debe exceder los 100 caracteres");
 
             RuleFor(x => x.Cantidad)
                 .GreaterThan(0).WithMessage("La cantidad debe ser mayor a 0");
 
-            RuleFor(x => x.Numero_Serie)
+            RuleFor(x => x.NS)
                 .MaximumLength(100).WithMessage("El número de serie no debe exceder los 100 caracteres");
 
             RuleFor(x => x.Lote)
                 .MaximumLength(100).WithMessage("El lote no debe exceder los 100 caracteres");
 
-            RuleFor(x => x.Caducidad)
+            RuleFor(x => x.CAD)
                 .Must(caducidad => string.IsNullOrEmpty(caducidad) || DateTime.TryParse(caducidad, out DateTime fecha) && fecha <= DateTime.Now)
                 .WithMessage("La fecha de caducidad no puede ser futura o debe tener un formato válido");
 

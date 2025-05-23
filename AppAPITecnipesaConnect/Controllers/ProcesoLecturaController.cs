@@ -27,6 +27,7 @@ namespace AppAPITecnipesaConnect.Controllers
         }
         // GET: api/ProcesoLectura
         [HttpGet]
+        [Route("api/ProcesoLectura/InformacionUbicacion")]
         public IHttpActionResult GetByUbicacion(string Instalacion, string Almacen, string Zona)
         {
             try
@@ -48,6 +49,7 @@ namespace AppAPITecnipesaConnect.Controllers
         }
         // GET: api/ProcesoLectura/Faltantes
         [HttpGet]
+        [Route("api/ProcesoLectura/Faltantes")]
         public IHttpActionResult Faltantes(string idLectura)
         {
             try
@@ -69,6 +71,7 @@ namespace AppAPITecnipesaConnect.Controllers
 
         // POST: api/ProcesoLectura
         [HttpPost]
+        [Route("api/ProcesoLectura/Creacion")]
         public async Task<IHttpActionResult> Create([FromBody] ProcesoLecturaCreateDto dto)
         {
             try
@@ -86,7 +89,7 @@ namespace AppAPITecnipesaConnect.Controllers
         }
 
         [HttpGet]
-        [Route("api/ProcesoLectura/GetById")]
+        [Route("api/ProcesoLectura/InformacionIdentificacion")]
         public async Task<IHttpActionResult> GetById(string id)
         {
             try
@@ -112,12 +115,12 @@ namespace AppAPITecnipesaConnect.Controllers
         }
 
         [HttpPut]
-        [Route("api/ProcesoLectura/estatus")]
+        [Route("api/ProcesoLectura/Control")]
         public async Task<IHttpActionResult> UpdateEstatus([FromBody] UpdateProcesoLecturaEstatusDto dto)
         {
             try
             {
-                _logger.Information("Iniciando actualización de estatus para proceso de lectura: {IdLectura}", dto.IdLectura);
+                _logger.Information("Iniciando actualización de estatus para proceso de lectura: {IdLectura}", dto.ID_Lectura);
                 var command = new UpdateProcesoLecturaEstatusCommand(dto);
                 var result = await _mediator.Send(command);
 
@@ -130,7 +133,7 @@ namespace AppAPITecnipesaConnect.Controllers
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Error al actualizar el estatus del proceso de lectura: {IdLectura}", dto.IdLectura);
+                _logger.Error(ex, "Error al actualizar el estatus del proceso de lectura: {IdLectura}", dto.ID_Lectura);
                 return BadRequest(ex.Message);
             }
         }

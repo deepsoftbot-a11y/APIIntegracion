@@ -23,12 +23,12 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Mappers
         {
             return new RFID_ESPERADO
             {
-                FOL_Folio = dto.IDLectura,
-                ESP_Producto = dto.Clave,
+                FOL_Folio = dto.ID_Lectura,
+                ESP_Producto = dto.Producto,
                 ESP_Cantidad = dto.Cantidad,
-                ESP_NS = dto.Numero_Serie,
+                ESP_NS = dto.NS,
                 ESP_LO = dto.Lote,
-                ESP_FC = ParseFechaCaducidad(dto.Caducidad),
+                ESP_FC = ParseFechaCaducidad(dto.CAD),
                 ESP_IDE = dto.Identificador,
                 ESP_Dato1 = dto.Dato1,
                 ESP_Dato2 = dto.Dato2
@@ -44,12 +44,12 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Mappers
         {
             return new EsperadoCreateDto
             {
-                IDLectura = entity.FOL_Folio,
-                Clave = entity.ESP_Producto,
+                ID_Lectura = entity.FOL_Folio,
+                Producto = entity.ESP_Producto,
                 Cantidad = entity.ESP_Cantidad,
-                Numero_Serie = entity.ESP_NS,
+                NS = entity.ESP_NS,
                 Lote = entity.ESP_LO,
-                Caducidad = entity.ESP_FC?.ToString("yyyy-MM-dd"),
+                CAD = entity.ESP_FC?.ToString("yyyy-MM-dd"),
                 Identificador = entity.ESP_IDE,
                 Dato1 = entity.ESP_Dato1,
                 Dato2 = entity.ESP_Dato2
@@ -63,12 +63,12 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Mappers
 
         public static void UpdateEntity(RFID_ESPERADO entity, EsperadoCreateDto dto)
         {
-            entity.FOL_Folio = dto.IDLectura;
-            entity.ESP_Producto = dto.Clave;
+            entity.FOL_Folio = dto.ID_Lectura;
+            entity.ESP_Producto = dto.Producto;
             entity.ESP_Cantidad = dto.Cantidad;
-            entity.ESP_NS = dto.Numero_Serie;
+            entity.ESP_NS = dto.NS;
             entity.ESP_LO = dto.Lote;
-            entity.ESP_FC = ParseFechaCaducidad(dto.Caducidad);
+            entity.ESP_FC = ParseFechaCaducidad(dto.CAD);
             entity.ESP_IDE = dto.Identificador;
             entity.ESP_Dato1 = dto.Dato1;
             entity.ESP_Dato2 = dto.Dato2;

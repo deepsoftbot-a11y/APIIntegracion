@@ -12,6 +12,8 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services.BBDD
     using System;
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
+    using System.Data.Entity.Core.Objects;
+    using System.Linq;
     
     public partial class BD_TCEntities : DbContext
     {
@@ -51,5 +53,38 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services.BBDD
         public virtual DbSet<SEG_PERMISOS> SEG_PERMISOS { get; set; }
         public virtual DbSet<SEG_ROLES> SEG_ROLES { get; set; }
         public virtual DbSet<SEG_USUARIOS> SEG_USUARIOS { get; set; }
+    
+        public virtual int spCON_Coincidencia(string clave, string identificador, string lote, string caducidad, string numeroSerie, string dato1, string dato2)
+        {
+            var claveParameter = clave != null ?
+                new ObjectParameter("Clave", clave) :
+                new ObjectParameter("Clave", typeof(string));
+    
+            var identificadorParameter = identificador != null ?
+                new ObjectParameter("Identificador", identificador) :
+                new ObjectParameter("Identificador", typeof(string));
+    
+            var loteParameter = lote != null ?
+                new ObjectParameter("Lote", lote) :
+                new ObjectParameter("Lote", typeof(string));
+    
+            var caducidadParameter = caducidad != null ?
+                new ObjectParameter("Caducidad", caducidad) :
+                new ObjectParameter("Caducidad", typeof(string));
+    
+            var numeroSerieParameter = numeroSerie != null ?
+                new ObjectParameter("NumeroSerie", numeroSerie) :
+                new ObjectParameter("NumeroSerie", typeof(string));
+    
+            var dato1Parameter = dato1 != null ?
+                new ObjectParameter("Dato1", dato1) :
+                new ObjectParameter("Dato1", typeof(string));
+    
+            var dato2Parameter = dato2 != null ?
+                new ObjectParameter("Dato2", dato2) :
+                new ObjectParameter("Dato2", typeof(string));
+    
+            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("spCON_Coincidencia", claveParameter, identificadorParameter, loteParameter, caducidadParameter, numeroSerieParameter, dato1Parameter, dato2Parameter);
+        }
     }
 }
