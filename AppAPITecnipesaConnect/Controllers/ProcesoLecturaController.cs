@@ -1,17 +1,18 @@
 ﻿using AppAPITecnipesaConnect.Applicacion.Lecturas;
-using System;
-using System.Web.Http;
-using Serilog;
 using AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands;
-using MediatR;
-using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
-using System.Linq;
 using AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Queries;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
+using AppAPITecnipesaConnect.Infrastructure.Auth;
+using MediatR;
+using Serilog;
+using System;
 using System.Threading.Tasks;
-using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Validators;
+using System.Web.Http;
 
 namespace AppAPITecnipesaConnect.Controllers
 {
+    [JwtAuthorizationFilter]
+    [RoutePrefix("api/ProcesoLectura")]
     public class ProcesoLecturaController : ApiController
     {
         private readonly ReadProceso _getProceso;
@@ -25,71 +26,19 @@ namespace AppAPITecnipesaConnect.Controllers
             _getFaltantes = getFaltantes;
             _mediator = mediator;
         }
-        // GET: api/ProcesoLectura
+        
+        /// <summary>
+        /// Obtiene un proceso de lectura por su identificador único.
+        /// </summary>
+        /// <param name="id">Identificador único del proceso de lectura</param>
+        /// <returns>Detalle del proceso de lectura</returns>
+        /// <response code="200">Proceso de lectura encontrado exitosamente</response>
+        /// <response code="404">No se encontró el proceso de lectura</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpGet]
-        [Route("api/ProcesoLectura/InformacionUbicacion")]
-        public IHttpActionResult GetByUbicacion(string Instalacion, string Almacen, string Zona)
-        {
-            try
-            {
-                _logger.Information("Obteniendo procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
-                    Instalacion, Almacen, Zona);
-
-                var procesosLectura = _getProceso.AllProcesosByUbicacion(Instalacion, Almacen, Zona);
-                
-                _logger.Information("Se encontraron {Cantidad} procesos de lectura", procesosLectura?.Count ?? 0);
-                return Ok(procesosLectura);
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Error al obtener procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
-                    Instalacion, Almacen, Zona);
-                return BadRequest(ex.Message);
-            }
-        }
-        // GET: api/ProcesoLectura/Faltantes
-        [HttpGet]
-        [Route("api/ProcesoLectura/Faltantes")]
-        public IHttpActionResult Faltantes(string idLectura)
-        {
-            try
-            {
-                _logger.Information("Obteniendo faltantes para lectura ID: {IdLectura}", idLectura);
-                
-                var faltantes = _getFaltantes.AllFaltantes(idLectura);
-                
-                _logger.Information("Se encontraron {Cantidad} faltantes para la lectura {IdLectura}", 
-                    faltantes?.Count ?? 0, idLectura);
-                return Ok(faltantes);
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Error al obtener faltantes para lectura ID: {IdLectura}", idLectura);
-                return BadRequest(ex.Message);
-            }
-        }
-
-        // POST: api/ProcesoLectura
-        [HttpPost]
-        [Route("api/ProcesoLectura/Creacion")]
-        public async Task<IHttpActionResult> Create([FromBody] ProcesoLecturaCreateDto dto)
-        {
-            try
-            {
-                _logger.Information("Iniciando creación de proceso de lectura");
-                var command = new CreateProcesoLecturaCommand(dto);
-                var result = await _mediator.Send(command);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Error al crear el proceso de lectura");
-                return BadRequest(ex.Message);
-            }
-        }
-
-        [HttpGet]
-        [Route("api/ProcesoLectura/InformacionIdentificacion")]
+        [Route("ListarPorId")]
         public async Task<IHttpActionResult> GetById(string id)
         {
             try
@@ -114,9 +63,107 @@ namespace AppAPITecnipesaConnect.Controllers
             }
         }
 
+        /// <summary>
+        /// Obtiene los procesos de lectura filtrados por ubicación (instalación, almacén y zona).
+        /// </summary>
+        /// <param name="Instalacion">Nombre de la instalación</param>
+        /// <param name="Almacen">Nombre del almacén</param>
+        /// <param name="Zona">Nombre de la zona</param>
+        /// <returns>Lista de procesos de lectura</returns>
+        /// <response code="200">Procesos de lectura obtenidos exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
+        [HttpGet]
+        [Route("ListarPorUbicacion")]
+        public IHttpActionResult GetByUbicacion(string Instalacion, string Almacen, string Zona)
+        {
+            try
+            {
+                _logger.Information("Obteniendo procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                    Instalacion, Almacen, Zona);
+
+                var procesosLectura = _getProceso.AllProcesosByUbicacion(Instalacion, Almacen, Zona);
+                
+                _logger.Information("Se encontraron {Cantidad} procesos de lectura", procesosLectura?.Count ?? 0);
+                return Ok(procesosLectura);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al obtener procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                    Instalacion, Almacen, Zona);
+                return BadRequest(ex.Message);
+            }
+        }
+        /// <summary>
+        /// Obtiene la lista de faltantes para una lectura específica.
+        /// </summary>
+        /// <param name="idLectura">Identificador de la lectura</param>
+        /// <returns>Lista de faltantes asociados a la lectura</returns>
+        /// <response code="200">Faltantes obtenidos exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
+        [HttpGet]
+        [Route("ListarFaltantes")]
+        public IHttpActionResult Faltantes(string idLectura)
+        {
+            try
+            {
+                _logger.Information("Obteniendo faltantes para lectura ID: {IdLectura}", idLectura);
+                
+                var faltantes = _getFaltantes.AllFaltantes(idLectura);
+                
+                _logger.Information("Se encontraron {Cantidad} faltantes para la lectura {IdLectura}", 
+                    faltantes?.Count ?? 0, idLectura);
+                return Ok(faltantes);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al obtener faltantes para lectura ID: {IdLectura}", idLectura);
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Crea un nuevo proceso de lectura.
+        /// </summary>
+        /// <param name="dto">Datos para la creación del proceso de lectura</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <response code="200">Proceso de lectura creado exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
+        [HttpPost]
+        [Route("Crear")]
+        public async Task<IHttpActionResult> Create([FromBody] ProcesoLecturaCreateDto dto)
+        {
+            try
+            {
+                _logger.Information("Iniciando creación de proceso de lectura");
+                var command = new CreateProcesoLecturaCommand(dto);
+                var result = await _mediator.Send(command);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al crear el proceso de lectura");
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Actualiza el estatus de un proceso de lectura existente.
+        /// </summary>
+        /// <param name="dto">Datos para la actualización del estatus</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <response code="200">Estatus actualizado exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpPut]
-        [Route("api/ProcesoLectura/Control")]
-        public async Task<IHttpActionResult> UpdateEstatus([FromBody] UpdateProcesoLecturaEstatusDto dto)
+        [Route("Actualizar")]
+        public async Task<IHttpActionResult> UpdateProceso([FromBody] UpdateProcesoLecturaEstatusDto dto)
         {
             try
             {

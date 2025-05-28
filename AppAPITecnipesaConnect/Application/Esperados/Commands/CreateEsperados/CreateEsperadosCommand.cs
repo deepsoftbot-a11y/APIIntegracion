@@ -86,14 +86,16 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados
                     }
                 }
 
+                //validacion de la clave
                 foreach (var esperado in esperadosDto)
                 {
-                    if (_FindByParam.FindByParam(esperado) == null)
+                    if (_FindByParam.FindByParam(new EsperadoCreateDto { Producto = esperado.Producto }) == null)
                     {
                         return (false, new List<string> { "No existe esta clave" });
                     }
                 }
 
+                //validacion del validador
                 foreach (var esperado in esperadosDto)
                 {
                     var proceso = _ReadByidLectura.ReadByidLectura(esperado.ID_Lectura);
@@ -109,11 +111,8 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados
                 if (duplicadosMensaje.Any())
                 {
                     // Agrega los mensajes de duplicados a la lista de errores, pero no termina el proceso
-                    validationErrors.AddRange(duplicadosMensaje);
+                    return (false, duplicadosMensaje);
                 }
-
-                if (esperados != null) 
-                { }
 
                 //// Verificar folios existentes
                 //var foliosExistentes = _verificarFoliosQuery.Execute(esperados);

@@ -2,6 +2,7 @@ using AppAPITecnipesaConnect.Domain.Esperados.DTOs;
 using AppAPITecnipesaConnect.Domain.Esperados.Interfaces;
 using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -19,14 +20,25 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarDuplicad
             _productoRepository = productoRepository;
         }
 
-        // Implementación del método requerido por la interfaz
+        /// <summary>
+        /// Ejecuta la verificaciï¿½n de duplicados de manera sï¿½ncrona para una lista de productos esperados.
+        /// Internamente llama al mï¿½todo asï¿½ncrono <see cref="ExecuteAsync"/> y espera su resultado.
+        /// </summary>
+        /// <param name="esperados">Lista de objetos RFID_ESPERADO a verificar.</param>
+        /// <returns>Lista de mensajes con los resultados de la verificaciï¿½n de duplicados.</returns>
         public List<string> Execute(List<RFID_ESPERADO> esperados)
         {
-            // Lógica básica para cumplir con la interfaz
+            
             return ExecuteAsync(esperados).GetAwaiter().GetResult();
         }
 
-        // Método existente
+        /// <summary>
+        /// Ejecuta la verificaciï¿½n de duplicados de manera asï¿½ncrona para una lista de productos esperados.
+        /// Para cada producto esperado, consulta la informaciï¿½n existente mediante el repositorio de productos y compara los campos relevantes.
+        /// Si hay discrepancias entre los datos esperados y los encontrados, agrega mensajes descriptivos y actualiza los valores del objeto esperado.
+        /// </summary>
+        /// <param name="esperados">Lista de objetos RFID_ESPERADO a verificar.</param>
+        /// <returns>Una tarea que representa la operaciï¿½n asï¿½ncrona, con una lista de mensajes de verificaciï¿½n como resultado.</returns>
         public async Task<List<string>> ExecuteAsync(List<RFID_ESPERADO> esperados)
         {
             var mensajes = new List<string>();
@@ -38,7 +50,7 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarDuplicad
                     Producto = esperado.ESP_Producto,
                     Identificador = esperado.ESP_IDE,
                     Lote = esperado.ESP_LO,
-                    CAD = esperado.ESP_FC?.ToString("yyyy-MM-dd HH:mm:ss"),
+                    CAD = esperado.ESP_FC?.ToString("yyyy-MM-dd"),
                     NS = esperado.ESP_NS,
                     Dato1 = esperado.ESP_Dato1,
                     Dato2 = esperado.ESP_Dato2
@@ -48,28 +60,56 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarDuplicad
 
                 if (encontrado == null)
                 {
-                    mensajes.Add($"No existe el producto {esperado.ESP_Producto} con los parámetros proporcionados.");
+                    mensajes.Add($"No existe el producto {esperado.ESP_Producto} con los parÃ¡metros proporcionados.");
                 }
-                else
+                else // Se modificÃ³ el tratamiento de cada uno de los campos de los esperados
                 {
-                    var faltantes = new List<string>();
-                    if (string.IsNullOrEmpty(encontrado.Identificador) && !string.IsNullOrEmpty(esperado.ESP_IDE))
-                        faltantes.Add("Identificador");
-                    if (string.IsNullOrEmpty(encontrado.Lote) && !string.IsNullOrEmpty(esperado.ESP_LO))
-                        faltantes.Add("Lote");
-                    if (string.IsNullOrEmpty(encontrado.CAD) && esperado.ESP_FC.HasValue)
-                        faltantes.Add("Caducidad");
-                    if (string.IsNullOrEmpty(encontrado.NS) && !string.IsNullOrEmpty(esperado.ESP_NS))
-                        faltantes.Add("Numero_Serie");
-                    if (string.IsNullOrEmpty(encontrado.Dato1) && !string.IsNullOrEmpty(esperado.ESP_Dato1))
-                        faltantes.Add("Dato1");
-                    if (string.IsNullOrEmpty(encontrado.Dato2) && !string.IsNullOrEmpty(esperado.ESP_Dato2))
-                        faltantes.Add("Dato2");
-
-                    if (faltantes.Any())
+                    void CompararCampo(string nombreCampo, string valorEsperado, string valorEncontrado, Action<string> setEsperado)
                     {
-                        mensajes.Add($"Faltan los siguientes parámetros en BD para el producto {esperado.ESP_Producto}: {string.Join(", ", faltantes)}");
+                        if (!string.IsNullOrEmpty(valorEsperado))
+                        {
+                            if (valorEsperado != valorEncontrado)
+                            {
+                                mensajes.Add($"El {nombreCampo} no coincide para el producto {esperado.ESP_Producto}.");
+                                setEsperado(null);
+                            }
+                        }
+                        else if (!string.IsNullOrEmpty(valorEncontrado))
+                        {
+                            setEsperado(valorEncontrado);
+                        }
                     }
+
+                    // Identificador
+                    CompararCampo("Identificador", esperado.ESP_IDE, encontrado.Identificador, v => esperado.ESP_IDE = v);
+
+                    // Lote
+                    CompararCampo("Lote", esperado.ESP_LO, encontrado.Lote, v => esperado.ESP_LO = v);
+
+                    // Caducidad
+                    if (esperado.ESP_FC.HasValue)
+                    {
+                        var cadEsperado = esperado.ESP_FC.Value.ToString("yyyy-MM-dd");
+                        if (cadEsperado != encontrado.CAD)
+                        {
+                            mensajes.Add($"La Caducidad no coincide para el producto {esperado.ESP_Producto}.");
+                            esperado.ESP_FC = null;
+                        }
+                    }
+                    else if (!string.IsNullOrEmpty(encontrado.CAD))
+                    {
+                        if (DateTime.TryParse(encontrado.CAD, out var cadEncontrado))
+                            esperado.ESP_FC = cadEncontrado;
+                    }
+
+                    // NÃºmero de Serie
+                    CompararCampo("NÃºmero de Serie", esperado.ESP_NS, encontrado.NS, v => esperado.ESP_NS = v);
+
+                    // Dato1
+                    CompararCampo("Dato1", esperado.ESP_Dato1, encontrado.Dato1, v => esperado.ESP_Dato1 = v);
+
+                    // Dato2
+                    CompararCampo("Dato2", esperado.ESP_Dato2, encontrado.Dato2, v => esperado.ESP_Dato2 = v);
                 }
             }
 

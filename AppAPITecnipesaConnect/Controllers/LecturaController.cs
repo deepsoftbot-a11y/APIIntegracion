@@ -1,18 +1,22 @@
 ﻿using AppAPITecnipesaConnect.Applicacion.UseCase;
 using AppAPITecnipesaConnect.Domain.Lecturas.Models;
+using AppAPITecnipesaConnect.Infrastructure.Auth;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
-using Serilog;
 
 namespace AppAPITecnipesaConnect.Controllers
 {
     /// <summary>
     /// Controlador para la gestión de lecturas RFID
     /// </summary>
+    /// 
+    [JwtAuthorizationFilter]
+    [RoutePrefix("api/lectura")]
     public class LecturaController : ApiController
     {
         private readonly ReadingAndProcess _readingAndProcess;
@@ -35,7 +39,9 @@ namespace AppAPITecnipesaConnect.Controllers
         /// <response code="200">Lecturas guardadas correctamente</response>
         /// <response code="400">Error en la solicitud o datos inválidos</response>
         /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpPost]
+        [Route("Agregar")]
         public IHttpActionResult Add(List<Lecturas_mdl> lecturas_Mdl)
         {
             try

@@ -2,21 +2,23 @@ using AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadoById;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadosByFolio;
 using AppAPITecnipesaConnect.Domain.Esperados.DTOs;
+using AppAPITecnipesaConnect.Infrastructure.Auth;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web.Http;
-using Serilog;
 
 namespace AppAPITecnipesaConnect.Controllers
 {
     /// <summary>
     /// Controlador para gestionar los esperados
     /// </summary>
+    [JwtAuthorizationFilter]
+    [RoutePrefix("api/esperados")]
     public class EsperadosController : ApiController
     {
         private readonly ICreateEsperadosCommand _createEsperadosCommand;
@@ -40,8 +42,12 @@ namespace AppAPITecnipesaConnect.Controllers
         /// </summary>
         /// <param name="esperados">Lista de esperados a crear</param>
         /// <returns>Resultado de la operación</returns>
+        /// <response code="200">Esperados creados exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpPost]
-        [Route("Api/Esperados/ActualizarValidador")]
+        [Route("Crear")]
         public async Task<IHttpActionResult> CreateEsperados([FromBody] List<EsperadoCreateDto> esperados)
         {
             try
@@ -73,43 +79,48 @@ namespace AppAPITecnipesaConnect.Controllers
         }
 
         /// <summary>
-        /// Obtiene los esperados por folio
+        /// Obtiene los esperados por IdLectura
         /// </summary>
-        /// <param name="folio">Folio a buscar</param>
+        /// <param name="IdLectura">IdLectura a buscar</param>
         /// <returns>Lista de esperados encontrados</returns>
+        /// <response code="200">Esperados encontrados exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpGet]
-        public async Task<IHttpActionResult> GetByFolio(string folio)
+        [Route("ListarPorIdLectura")]
+        public async Task<IHttpActionResult> GetByFolio(string IdLectura)
         {
             try
             {
-                _logger.Information("Buscando esperados para el folio: {Folio}", folio);
+                _logger.Information("Buscando esperados para el folio: {Folio}", IdLectura);
 
-                if (string.IsNullOrEmpty(folio))
+                if (string.IsNullOrEmpty(IdLectura))
                 {
-                    _logger.Warning("Se intentó buscar con un folio vacío");
-                    return Content(HttpStatusCode.BadRequest, new { error = "El folio no puede estar vacío" });
+                    _logger.Warning("Se intentó buscar con un IdLectura vacío");
+                    return Content(HttpStatusCode.BadRequest, new { error = "El IdLectura no puede estar vacío" });
                 }
 
-                if (!FolioRegex.IsMatch(folio))
+                if (!FolioRegex.IsMatch(IdLectura))
                 {
-                    _logger.Warning("Formato de folio inválido: {Folio}", folio);
-                    return Content(HttpStatusCode.BadRequest, new { error = "El formato del folio no es válido. Solo se permiten letras, números y guiones" });
+                    _logger.Warning("Formato de IdLectura inválido: {Folio}", IdLectura);
+                    return Content(HttpStatusCode.BadRequest, new { error = "El formato del IdLectura no es válido. Solo se permiten letras, números y guiones" });
                 }
 
-                var esperados = await _getEsperadosByFolioQuery.Execute(folio);
+                var esperados = await _getEsperadosByFolioQuery.Execute(IdLectura);
 
                 if (esperados == null || !esperados.Any())
                 {
-                    _logger.Information("No se encontraron esperados para el folio: {Folio}", folio);
+                    _logger.Information("No se encontraron esperados para el IdLectura: {Folio}", IdLectura);
                     return NotFound();
                 }
 
-                _logger.Information("Se encontraron {Cantidad} esperados para el folio: {Folio}", esperados.Count, folio);
+                _logger.Information("Se encontraron {Cantidad} esperados para el IdLectura: {Folio}", esperados.Count, IdLectura);
                 return Ok(esperados);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Error inesperado al buscar esperados por folio: {Folio}", folio);
+                _logger.Error(ex, "Error inesperado al buscar esperados por IdLectura: {Folio}", IdLectura);
                 return InternalServerError();
             }
         }
@@ -119,7 +130,12 @@ namespace AppAPITecnipesaConnect.Controllers
         /// </summary>
         /// <param name="id">ID del esperado</param>
         /// <returns>Esperado encontrado</returns>
+        /// <response code="200">Esperado encontrado exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpGet]
+        [Route("ListarPorId")]
         public async Task<IHttpActionResult> GetById(int id)
         {
             try

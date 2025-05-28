@@ -7,17 +7,18 @@ using MediatR;
 using Serilog;
 using System.Linq;
 using AppAPITecnipesaConnect.Domain.Productos.DTOs;
-using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
 using System.Collections.Generic;
 using FluentValidation;
-using AppAPITecnipesaConnect.Domain.Productos.Validators;
 using System.Net;
+using AppAPITecnipesaConnect.Infrastructure.Auth;
 
 namespace AppAPITecnipesaConnect.Controllers
 {
     /// <summary>
     /// Controlador para la gestión de productos
     /// </summary>
+    [JwtAuthorizationFilter]
+    [RoutePrefix("api/producto")]
     public class ProductoController : ApiController
     {
         private readonly IMediator _mediator;
@@ -37,14 +38,16 @@ namespace AppAPITecnipesaConnect.Controllers
         }
 
         /// <summary>
-        /// Obtiene todos los productos disponibles
+        /// Listar todos los productos disponibles
         /// </summary>
         /// <returns>Lista de productos con sus detalles</returns>
         /// <response code="200">Lista de productos obtenida exitosamente</response>
         /// <response code="400">Error en la solicitud</response>
         /// <response code="500">Error interno del servidor</response>
-        /// 
+        /// <response code="401">No autorizado</response>
         [HttpGet]
+        [Route("Listar")]
+        //[AllowAnonymous]
         public async Task<IHttpActionResult> Get()
         {
             try
@@ -72,7 +75,9 @@ namespace AppAPITecnipesaConnect.Controllers
         /// <response code="200">Producto creado exitosamente</response>
         /// <response code="400">Error en la solicitud</response>
         /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpPost]
+        [Route("Crear")]
         public async Task<IHttpActionResult> Create([FromBody] ProductoAddDto producto)
         {
             try
@@ -113,7 +118,9 @@ namespace AppAPITecnipesaConnect.Controllers
         /// <response code="200">Productos creados exitosamente</response>
         /// <response code="400">Error en la solicitud</response>
         /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpPost]
+        [Route("CrearBulk")]
         public async Task<IHttpActionResult> CreateBulk([FromBody] List<ProductoAddDto> productos)
         {
             try
@@ -164,7 +171,9 @@ namespace AppAPITecnipesaConnect.Controllers
         /// <response code="200">Producto actualizado exitosamente</response>
         /// <response code="400">Error en la solicitud</response>
         /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpPut]
+        [Route("Actualizar")]
         public async Task<IHttpActionResult> Update([FromBody] ProductoAddDto producto)
         {
             try
@@ -205,8 +214,9 @@ namespace AppAPITecnipesaConnect.Controllers
         /// <response code="200">Producto eliminado exitosamente</response>
         /// <response code="400">Error en la solicitud</response>
         /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
         [HttpDelete]
-        [Route("api/producto/Delete")]
+        [Route("Eliminar")]
         public async Task<IHttpActionResult> Delete(string id)
         {
             try

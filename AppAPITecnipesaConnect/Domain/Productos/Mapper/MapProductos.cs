@@ -63,7 +63,9 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Mapper
                         TID_Clave = o.Identificador,
                         TID_Dato1 = o.Dato1,
                         TID_Dato2 = o.Dato2,
-                        TID_FechaRegistro = new DateTime().ToLocalTime(),
+                        TID_FechaRegistro = DateTime.Now,
+                        //Agregamos EL campo de estatus cuando se crea un proceso con numero de serie
+                        TID_Estatus = "V",
                         USU_Clave = "Administrador"
                     }).ToList();
                 }

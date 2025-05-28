@@ -1,36 +1,40 @@
-﻿using Autofac;
-using Autofac.Integration.WebApi;
-using System.Reflection;
-using System.Web.Http;
-using MediatR;
-using AppAPITecnipesaConnect.Applicacion.Lecturas;
+﻿using AppAPITecnipesaConnect.Applicacion.Lecturas;
 using AppAPITecnipesaConnect.Applicacion.Ubicaciones;
 using AppAPITecnipesaConnect.Applicacion.UseCase;
 using AppAPITecnipesaConnect.Applicacion.Usuarios;
-using AppAPITecnipesaConnect.Domain.IRepository;
-using AppAPITecnipesaConnect.Domain.Lecturas.Mapper;
-using AppAPITecnipesaConnect.Domain.Productos.Mapper;
-using AppAPITecnipesaConnect.Domain.Ubicaciones.Mapper;
-using AppAPITecnipesaConnect.Domain.Usuarios.Mapper;
-using AppAPITecnipesaConnect.Infrastructure.Lecturas;
-using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
-using AppAPITecnipesaConnect.Infrastructure.Ubicaciones;
-using AppAPITecnipesaConnect.Infrastructure.Usuarios;
-using AppAPITecnipesaConnect.Infrastructure.Repositories;
-using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
-using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
-using AppAPITecnipesaConnect.Domain.Ubicaciones.Interfaces;
-using FluentValidation;
-using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
 using AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados;
-using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadosByFolio;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadoById;
+using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadosByFolio;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarDuplicados;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarFolios;
 using AppAPITecnipesaConnect.Domain.Esperados.Interfaces;
-using Serilog;
+using AppAPITecnipesaConnect.Domain.IRepository;
+using AppAPITecnipesaConnect.Domain.Lecturas.Mapper;
+using AppAPITecnipesaConnect.Domain.Mapa.Interfaces;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
 using AppAPITecnipesaConnect.Domain.Productos.DTOs;
+using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
+using AppAPITecnipesaConnect.Domain.Productos.Mapper;
+using AppAPITecnipesaConnect.Domain.Ubicaciones.Interfaces;
+using AppAPITecnipesaConnect.Domain.Ubicaciones.Mapper;
+using AppAPITecnipesaConnect.Domain.Usuarios.Mapper;
+using AppAPITecnipesaConnect.Infrastructure.Auth;
+using AppAPITecnipesaConnect.Infrastructure.Lecturas;
+using AppAPITecnipesaConnect.Infrastructure.Repositories;
+using AppAPITecnipesaConnect.Infrastructure.Services;
+using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using AppAPITecnipesaConnect.Infrastructure.Ubicaciones;
+using AppAPITecnipesaConnect.Infrastructure.Usuarios;
+using Autofac;
+using Autofac.Integration.WebApi;
+using FluentValidation;
+using MediatR;
+using Serilog;
+using System.Configuration;
 using System.Linq;
+using System.Reflection;
+using System.Web.Http;
 
 namespace AppAPITecnipesaConnect
 {
@@ -76,6 +80,20 @@ namespace AppAPITecnipesaConnect
                 .As<ILogger>()
                 .InstancePerLifetimeScope();
 
+            // Configuración JWT
+            builder.Register(c =>
+            {
+                return new JwtSettings
+                {
+                    SecretKey = ConfigurationManager.AppSettings["JWT:SecretKey"],
+                    Issuer = ConfigurationManager.AppSettings["JWT:Issuer"],
+                    Audience = ConfigurationManager.AppSettings["JWT:Audience"],
+                    ExpirationMinutes = int.Parse(ConfigurationManager.AppSettings["JWT:ExpirationMinutes"])
+                };
+            }).AsSelf().SingleInstance();
+
+            builder.RegisterType<JwtService>().As<IJwtService>().InstancePerLifetimeScope();
+
             // Registrar Repositorios
             builder.RegisterType<ProductoRepository>().As<IProductoRepository>().InstancePerLifetimeScope();
             builder.RegisterType<ZonaRepository>().As<ITRepository<RFID_ZONA>>().InstancePerLifetimeScope();
@@ -84,6 +102,7 @@ namespace AppAPITecnipesaConnect
             builder.RegisterType<LecturasCatalogoRepository>().As<ITRepository<RFID_LECTURAS_AG>>().InstancePerLifetimeScope();
             builder.RegisterType<LecturasTagRepository>().As<ITRepository<RFID_LECTURAS>>().InstancePerLifetimeScope();
             builder.RegisterType<UbicacionRepository>().As<IUbicacionRepository>().InstancePerLifetimeScope();
+            builder.RegisterType<MapaRepository>().As<IMapaRepository>().InstancePerLifetimeScope();
 
             // Contexto de base de datos
             builder.RegisterType<BD_TCEntities>().AsSelf().InstancePerLifetimeScope();
@@ -116,6 +135,16 @@ namespace AppAPITecnipesaConnect
             builder.RegisterType<EsperadosRepository>().As<IEsperadosRepository>().InstancePerLifetimeScope();
             builder.RegisterType<VerificarDuplicadosEsperadosQuery>().As<IVerificarDuplicadosEsperadosQuery>().InstancePerLifetimeScope();
             builder.RegisterType<VerificarFoliosExistentesQuery>().As<IVerificarFoliosExistentesQuery>().InstancePerLifetimeScope();
+
+            builder.RegisterType<AuthService>().As<IAuthService>().InstancePerLifetimeScope();
+
+            builder.RegisterType<MqttPublisherService>()
+                .As<IMqttPublisherService>()
+                .WithParameter("host", System.Configuration.ConfigurationManager.AppSettings["MQTT:Host"] ?? "localhost")
+                .WithParameter("port", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:Port"] ?? "1883"))
+                .WithParameter("user", System.Configuration.ConfigurationManager.AppSettings["MQTT:User"] ?? "")
+                .WithParameter("password", System.Configuration.ConfigurationManager.AppSettings["MQTT:Password"] ?? "")
+                .InstancePerLifetimeScope();
 
             var container = builder.Build();
             var resolver = new AutofacWebApiDependencyResolver(container);
