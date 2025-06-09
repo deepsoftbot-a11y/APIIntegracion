@@ -108,7 +108,7 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
 
                     if (otrosProcesosActivos.Any())
                     {
-                        dto.Estatus = 2; // Cambiar el estatus a pausado
+                        dto.Estatus = 2;
                     }
                 }
 
@@ -178,4 +178,4 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
             }
         }
     }
-} 
+}

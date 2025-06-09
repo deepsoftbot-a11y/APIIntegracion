@@ -15,6 +15,9 @@ using System.Threading.Tasks;
 
 namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
 {
+    /// <summary>
+    /// Manejador para actualizar el estatus de un proceso de lectura.
+    /// </summary>
     public class UpdateProcesoLecturaEstatusCommandHandler : IRequestHandler<UpdateProcesoLecturaEstatusCommand, ResultDto>
     {
         private readonly IProcesoLecturasRepository _procesoLecturasRepository;
@@ -23,6 +26,13 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
         private readonly IMapaRepository _mapaRepository;
         private readonly ILogger _logger;
 
+        /// <summary>
+        /// Constructor para inicializar las dependencias del manejador.
+        /// </summary>
+        /// <param name="procesoLecturasRepository">Repositorio de procesos de lectura.</param>
+        /// <param name="validator">Validador para el DTO de actualización.</param>
+        /// <param name="mqttPublisherService">Servicio para publicar mensajes MQTT.</param>
+        /// <param name="mapaRepository">Repositorio de mapas.</param>
         public UpdateProcesoLecturaEstatusCommandHandler(
             IProcesoLecturasRepository procesoLecturasRepository,
             IValidator<UpdateProcesoLecturaEstatusDto> validator,
@@ -36,6 +46,12 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
             _logger = Log.ForContext<UpdateProcesoLecturaEstatusCommandHandler>();
         }
 
+        /// <summary>
+        /// Maneja la solicitud para actualizar el estatus de un proceso de lectura.
+        /// </summary>
+        /// <param name="request">Comando con los datos de la solicitud.</param>
+        /// <param name="cancellationToken">Token de cancelación.</param>
+        /// <returns>Resultado de la operación.</returns>
         public async Task<ResultDto> Handle(UpdateProcesoLecturaEstatusCommand request, CancellationToken cancellationToken)
         {
             try
@@ -58,9 +74,55 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
 
                 // Obtener el proceso de lectura
                 var procesoLectura = _procesoLecturasRepository.ReadByidLectura(request.Dto.ID_Lectura);
+                var estadoLectura = request.Dto.Estado_Lectura;
                 _logger.Debug("ProcesoLectura recuperado: {@ProcesoLectura}", procesoLectura);
 
-                if (procesoLectura == null || procesoLectura.FOL_Estatus == 3)
+                if (procesoLectura == null)
+                {
+                    var Ubicacion = new Ubicaciones_mdl
+                    {
+                        Instalacion = request.Dto.Instalacion,
+                        Almacen = request.Dto.Almacen,
+                        Zona = request.Dto.Zona
+                    };
+
+                    var procesos = _procesoLecturasRepository.ReadByUbicacion(Ubicacion);
+                    var cantidadProcesos = procesos.Count;
+
+                    switch (cantidadProcesos)
+                    {
+                        case 0:
+                            // No hay procesos en la ubicación
+                            return new ResultDto
+                            {
+                                Success = false,
+                                Message = "No se encontró ningún proceso de lectura en la ubicación.",
+                                Errors = new List<string>(),
+                                Warnings = new List<string>()
+                            };
+                        case 1:
+                            procesoLectura = procesos.First();
+                            if (procesoLectura.FOL_Estatus == 3) 
+                            {
+                                _logger.Warning("No se encontró el proceso de lectura con ID: {ID_Lectura}", request.Dto.ID_Lectura);
+                                return new ResultDto { Success = false, Message = "No se encontró el proceso de lectura o ya se encuentra finalizado." };
+                            }
+                            request.Dto.ID_Lectura = procesoLectura.FOL_Folio; // Asignar el ID del proceso encontrado
+                            break;
+                        default:
+                            // Hay más de un proceso en la ubicación
+                            var procesosWarnings = procesos.Where(p => p.FOL_Estatus != 3).Select(p => p.FOL_Folio).ToList();
+                            return new ResultDto
+                            {
+                                Success = false,
+                                Message = "Existen múltiples procesos de lectura en la ubicación.",
+                                Errors = new List<string>(),
+                                Warnings = procesosWarnings
+                            };
+                    }
+                }
+
+                if (/*procesoLectura == null || */procesoLectura.FOL_Estatus == 3)
                 {
                     _logger.Warning("No se encontró el proceso de lectura con ID: {ID_Lectura}", request.Dto.ID_Lectura);
                     return new ResultDto { Success = false, Message = "No se encontró el proceso de lectura o ya se encuentra finalizado." };

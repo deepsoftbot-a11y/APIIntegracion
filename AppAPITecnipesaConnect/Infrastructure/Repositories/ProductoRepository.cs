@@ -175,6 +175,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                     existingProduct.RFID_ARTICULO_EPC.Clear();
                     foreach (var epc in producto.RFID_ARTICULO_EPC)
                     {
+                        epc.ART_Clave = producto.ART_Clave;
                         existingProduct.RFID_ARTICULO_EPC.Add(epc);
                     }
                 }
@@ -183,7 +184,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 {
                     existingProduct.RFID_TID.Clear();
                     foreach (var tid in producto.RFID_TID)
-                    {
+                    {                       
                         existingProduct.RFID_TID.Add(tid);
                     }
                 }

@@ -2,10 +2,15 @@
 using AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands;
 using AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Queries;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
+using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
 using AppAPITecnipesaConnect.Infrastructure.Auth;
 using MediatR;
 using Serilog;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Policy;
 using System.Threading.Tasks;
 using System.Web.Http;
 
@@ -18,15 +23,17 @@ namespace AppAPITecnipesaConnect.Controllers
         private readonly ReadProceso _getProceso;
         private readonly ReadFaltantes _getFaltantes;
         private readonly IMediator _mediator;
+        private readonly IProcesoLecturasRepository _ProcesoLecturasRepository;
         private readonly ILogger _logger = Log.ForContext<ProcesoLecturaController>();
 
-        public ProcesoLecturaController(ReadProceso getProceso, ReadFaltantes getFaltantes, IMediator mediator)
+        public ProcesoLecturaController(ReadProceso getProceso, ReadFaltantes getFaltantes, IMediator mediator, IProcesoLecturasRepository ProcesoLecturasRepository)
         {
             _getProceso = getProceso;
             _getFaltantes = getFaltantes;
             _mediator = mediator;
+            _ProcesoLecturasRepository = ProcesoLecturasRepository;
         }
-        
+
         /// <summary>
         /// Obtiene un proceso de lectura por su identificador único.
         /// </summary>
@@ -95,6 +102,43 @@ namespace AppAPITecnipesaConnect.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        /// <summary>
+        /// Obtiene los procesos de lectura filtrados por ubicación (instalación, almacén y zona) o por identificador único. Bulding
+        /// </summary>
+        /// <param name="ID_Lectura">Identificador único del proceso de lectura</param>
+        /// <param name="Instalacion">Nombre de la instalación</param>
+        /// <param name="Almacen">Nombre del almacén</param>
+        /// <param name="Zona">Nombre de la zona</param>
+        /// <returns>Lista de procesos de lectura</returns>
+        /// <response code="200">Procesos de lectura obtenidos exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
+        [HttpGet]
+        [Route("ListarPorIdOUbicacion")]
+        public IHttpActionResult GetByIdOrUbicacion(string ID_Lectura = null, string Instalacion = null, string Almacen = null, string Zona = null)
+        {
+            try
+            {
+                ResultDto resultDto;
+                var resultado = _ProcesoLecturasRepository.GetByIdOrUbicacion(ID_Lectura, Instalacion, Almacen, Zona, out resultDto);
+
+                if (resultado != null)
+                    return Ok(resultado);
+
+                if (resultDto != null)
+                    return Content(System.Net.HttpStatusCode.BadRequest, resultDto);
+
+                return NotFound();
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al buscar el proceso de lectura con ID: {Id}", ID_Lectura);
+                return BadRequest(ex.Message);
+            }
+        }
+
         /// <summary>
         /// Obtiene la lista de faltantes para una lectura específica.
         /// </summary>
@@ -168,12 +212,18 @@ namespace AppAPITecnipesaConnect.Controllers
             try
             {
                 _logger.Information("Iniciando actualización de estatus para proceso de lectura: {IdLectura}", dto.ID_Lectura);
-                var command = new UpdateProcesoLecturaEstatusCommand(dto);
+                var command = new UpdateProcesoLecturaEstatusCommand(dto);                
                 var result = await _mediator.Send(command);
 
                 if (!result.Success)
                 {
-                    return BadRequest(result.Message);
+                    var errorResponse = new
+                    {
+                        Success = result.Success,
+                        Message = result.Message,
+                        Warnings = result.Warnings
+                    };
+                    return Content(System.Net.HttpStatusCode.BadRequest, errorResponse);
                 }
 
                 return Ok(result);

@@ -337,6 +337,10 @@
     <Compile Include="Domain\Esperados\Validators\EsperadoValidator.cs" />
     <Compile Include="Domain\Mapa\Interfaces\IMapaRepository.cs" />
     <Compile Include="Domain\ProcesoLecturas\DTOs\ControlBalizaDto.cs" />
+<<<<<<< HEAD
+    <Compile Include="Domain\ProcesoLecturas\DTOs\ProcesoLecturaPorIdUbicacionDto.cs" />
+=======
+>>>>>>> 3b8809002c183f7f19fb548e0a7d0793d07fc718
     <Compile Include="Domain\ProcesoLecturas\DTOs\ReaderDto.cs" />
     <Compile Include="Domain\ProcesoLecturas\Interfaces\IMqttPublisherService.cs" />
     <Compile Include="Domain\Productos\Interfaces\IProductoRepository.cs" />

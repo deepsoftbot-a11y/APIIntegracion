@@ -15,5 +15,6 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces
         bool CreateProcesoLectura(RFID_FOLIO_LECTURAS lectura);
         bool CreateEsperados(List<RFID_ESPERADO> esperados);
         bool Update(RFID_FOLIO_LECTURAS lectura);
+        ProcesoLecturaPorIdUbicacionDto GetByIdOrUbicacion(string ID_Lectura, string Instalacion, string Almacen, string Zona, out ResultDto resultDto);
     }
 }
