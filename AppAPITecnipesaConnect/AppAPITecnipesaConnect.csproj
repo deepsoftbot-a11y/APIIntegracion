@@ -311,6 +311,8 @@
     <Compile Include="Application\ProcesoLecturas\Commands\CreateProcesoLecturaCommandHandler.cs" />
     <Compile Include="Application\ProcesoLecturas\ReadFaltantes.cs" />
     <Compile Include="Application\ProcesoLecturas\ReadProceso.cs" />
+    <Compile Include="Application\Productos\Commands\AgregarOrdenamientoCommand.cs" />
+    <Compile Include="Application\Productos\Commands\AgregarOrdenaminetoCommandHandle.cs" />
     <Compile Include="Application\Productos\Commands\DeleteProductoCommand.cs" />
     <Compile Include="Application\Productos\Commands\DeleteProductoCommandHandler.cs" />
     <Compile Include="Application\Productos\Commands\UpdateProductoCommand.cs" />
@@ -337,12 +339,10 @@
     <Compile Include="Domain\Esperados\Validators\EsperadoValidator.cs" />
     <Compile Include="Domain\Mapa\Interfaces\IMapaRepository.cs" />
     <Compile Include="Domain\ProcesoLecturas\DTOs\ControlBalizaDto.cs" />
-<<<<<<< HEAD
     <Compile Include="Domain\ProcesoLecturas\DTOs\ProcesoLecturaPorIdUbicacionDto.cs" />
-=======
->>>>>>> 3b8809002c183f7f19fb548e0a7d0793d07fc718
     <Compile Include="Domain\ProcesoLecturas\DTOs\ReaderDto.cs" />
     <Compile Include="Domain\ProcesoLecturas\Interfaces\IMqttPublisherService.cs" />
+    <Compile Include="Domain\Productos\DTOs\AgregarOrdenamientoDto.cs" />
     <Compile Include="Domain\Productos\Interfaces\IProductoRepository.cs" />
     <Compile Include="Domain\IRepository\ITRepository.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
@@ -362,6 +362,7 @@
     <Compile Include="Domain\Productos\DTOs\ProductoDto.cs" />
     <Compile Include="Domain\Productos\Entities\Producto.cs" />
     <Compile Include="Domain\Productos\Mapper\MapProductos.cs" />
+    <Compile Include="Domain\Productos\Validators\AgregarOrdenaminetoValidator.cs" />
     <Compile Include="Domain\Productos\Validators\ProductoValidator.cs" />
     <Compile Include="Domain\Ubicaciones\Mapper\MapZonas.cs" />
     <Compile Include="Domain\Ubicaciones\Models\Ubicaciones_mdl.cs" />

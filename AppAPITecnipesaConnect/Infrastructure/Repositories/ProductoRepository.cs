@@ -1,4 +1,5 @@
 using AppAPITecnipesaConnect.Domain.Esperados.DTOs;
+using AppAPITecnipesaConnect.Domain.Productos.DTOs;
 using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
 using System;
@@ -7,6 +8,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Runtime.Remoting.Contexts;
 using System.Threading.Tasks;
 using System.Web.Configuration;
 
@@ -230,6 +232,74 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             {
                 throw new Exception($"Error al eliminar el producto y sus relaciones: {ex.Message}");
             }
+        }
+
+        //insertar informacion en tabla RFID_ARTICULO_EPC y RFID_TID
+        public async Task<IEnumerable<RFID_ARTICULO_EPC>> AddOrdenamientoEPC(IEnumerable<RFID_ARTICULO_EPC> dto)
+        {
+            try
+            {
+                var nuevos = new List<RFID_ARTICULO_EPC>();
+                foreach (var item in dto)
+                {
+                    // Verifica si ya existe un registro con la misma clave única (EPC_EPC)
+                    bool existe = _context.RFID_ARTICULO_EPC.Any(e => e.EPC_EPC == item.EPC_EPC);
+                    if (!existe)
+                    {
+                        nuevos.Add(item);
+                    }
+                }
+                if (nuevos.Any())
+                {
+                    _context.RFID_ARTICULO_EPC.AddRange(nuevos);
+                    await _context.SaveChangesAsync();
+                }
+                return nuevos;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error al agregar ordenamiento: " + ex.Message);
+            }
+        }
+
+        public async Task<IEnumerable<RFID_TID>> AddOrdenamientoTID(IEnumerable<RFID_TID> dto)
+        {
+            try
+            {
+                var nuevos = new List<RFID_TID>();
+                foreach (var item in dto)
+                {
+                    // Verifica si ya existe un registro con la misma clave única (TID_Clave)
+                    bool existe = _context.RFID_TID.Any(t => t.TID_Clave == item.TID_Clave);
+                    if (!existe)
+                    {
+                        nuevos.Add(item);
+                    }
+                }
+                if (nuevos.Any())
+                {
+                    _context.RFID_TID.AddRange(nuevos);
+                    await _context.SaveChangesAsync();
+                }
+                return nuevos;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error al agregar ordenamiento: " + ex.Message);
+            }
+        }
+
+        //verificasion de existencia del identificador
+        public async Task<bool> ExisteIdentificadorEnEPC(string identificador)
+        {
+            // Usa tu contexto de base de datos real aquí
+            return await _context.RFID_ARTICULO_EPC.AnyAsync(e => e.EPC_EPC == identificador);
+        }
+
+        public async Task<bool> ExisteIdentificadorEnTID(string identificador)
+        {
+            // Usa tu contexto de base de datos real aquí
+            return await _context.RFID_TID.AnyAsync(t => t.TID_Clave == identificador);
         }
     }
 }

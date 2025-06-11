@@ -24,17 +24,22 @@ namespace AppAPITecnipesaConnect.Controllers
         private readonly IMediator _mediator;
         private readonly ILogger _logger;
         private readonly IValidator<ProductoAddDto> _productoValidator;
+        private readonly IValidator<AgregarOrdenamientoDto> _ordenamientoValidator;
 
         /// <summary>
         /// Constructor del controlador de productos
         /// </summary>
         /// <param name="mediator">Instancia de MediatR para el manejo de comandos y consultas</param>
         /// <param name="productoValidator">Validador de productos</param>
-        public ProductoController(IMediator mediator, IValidator<ProductoAddDto> productoValidator)
+        public ProductoController(
+            IMediator mediator,
+            IValidator<ProductoAddDto> productoValidator,
+            IValidator<AgregarOrdenamientoDto> ordenamientoValidator)
         {
             _mediator = mediator;
             _logger = Log.ForContext<ProductoController>();
             _productoValidator = productoValidator;
+            _ordenamientoValidator = ordenamientoValidator;
         }
 
         /// <summary>
@@ -106,6 +111,51 @@ namespace AppAPITecnipesaConnect.Controllers
             catch (Exception ex)
             {
                 _logger.Error(ex, "Error al crear el producto");
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Agregar un nuevo ordenamiento de producto
+        /// </summary>
+        /// <param name="Ordenamineto">Datos del producto a crear</param>
+        /// <returns>Resultado de la operación</returns>
+        /// <response code="200">Producto creado exitosamente</response>
+        /// <response code="400">Error en la solicitud</response>
+        /// <response code="500">Error interno del servidor</response>
+        /// <response code="401">No autorizado</response>
+        [HttpPost]
+        [Route("Agregar")]
+        public async Task<IHttpActionResult> AgregarOrdenamiento([FromBody] AgregarOrdenamientoDto Ordenamineto)
+        {
+            try
+            {
+                _logger.Information("Iniciando agregar ordenamiento");
+
+                var validationResult = _ordenamientoValidator.Validate(Ordenamineto);
+
+                if (!validationResult.IsValid)
+                {
+                    _logger.Warning("Validación fallida: {Errores}", string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+                    return BadRequest(string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
+                }
+
+                var command = new AgregarOrdenamientoCommand (Ordenamineto);
+                var result = await _mediator.Send(command);
+
+                if (result)
+                {
+                    _logger.Information("Producto creado exitosamente");
+                    return Ok();
+                }
+
+                _logger.Warning("No se pudo agregar el Ordenamiento");
+                return BadRequest("No se pudo agregar el Ordenamiento");
+
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al crear el ordenamiento de producto");
                 return BadRequest(ex.Message);
             }
         }

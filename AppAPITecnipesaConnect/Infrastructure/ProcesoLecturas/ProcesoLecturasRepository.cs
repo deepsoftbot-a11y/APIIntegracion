@@ -201,6 +201,20 @@ namespace AppAPITecnipesaConnect.Infrastructure.Lecturas
             if (!string.IsNullOrEmpty(ID_Lectura))
             {
                 var result = ReadByidLectura(ID_Lectura);
+
+                if (result == null) 
+                {
+                    // Si no encuentra por ID, intenta por ubicación si está completa               
+                    resultDto = new ResultDto
+                    {
+                        Success = false,
+                        Message = $"No se encontró el proceso de lectura con ID: {ID_Lectura}.",
+                        Errors = new List<string>(),
+                        Warnings = new List<string>()
+                    };
+                    return null;
+                }
+
                 if (result.FOL_Estatus == 3) 
                 {
                     resultDto = new ResultDto
@@ -210,17 +224,10 @@ namespace AppAPITecnipesaConnect.Infrastructure.Lecturas
                     };
                     return null;
                 }
+
                 if (result != null)
                     return MapToDto(result);
 
-                // Si no encuentra por ID, intenta por ubicación si está completa               
-                resultDto = new ResultDto
-                {
-                    Success = false,
-                    Message = $"No se encontró el proceso de lectura con ID: {ID_Lectura}.",
-                    Errors = new List<string>(),
-                    Warnings = new List<string>()
-                };
                 return null;
             }
 
@@ -274,7 +281,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Lecturas
                 ID_Lectura = entity.FOL_Folio,
                 CampoLibre = entity.FOL_CampoLibre,
                 Estatus = entity.FOL_Estatus == 1 ? "Iniciado" :
-                          entity.FOL_Estatus == 2 ? "En Proceso" :
+                          entity.FOL_Estatus == 2 ? "Pausado" :
                           entity.FOL_Estatus == 3 ? "Finalizado" : "Desconocido",
                 TipoProceso = entity.FOL_TipoProceso == 0 ? "Inventario" :
                               entity.FOL_TipoProceso == 1 ? "Salida" :
