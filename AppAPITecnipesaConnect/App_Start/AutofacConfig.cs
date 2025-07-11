@@ -28,6 +28,7 @@ using AppAPITecnipesaConnect.Infrastructure.Ubicaciones;
 using AppAPITecnipesaConnect.Infrastructure.Usuarios;
 using Autofac;
 using Autofac.Integration.WebApi;
+using Autofac.Core;
 using FluentValidation;
 using MediatR;
 using Serilog;
@@ -128,6 +129,24 @@ namespace AppAPITecnipesaConnect
                 .AsImplementedInterfaces()
                 .InstancePerLifetimeScope();
 
+            // Registrar ProductoValidator específicamente para asegurar la inyección de dependencias
+            builder.RegisterType<AppAPITecnipesaConnect.Domain.Productos.Validators.ProductoValidator>()
+                .As<IValidator<AppAPITecnipesaConnect.Domain.Productos.DTOs.ProductoAddDto>>()
+                .InstancePerLifetimeScope();
+
+            // Registrar AgregarOrdenaminetoValidator específicamente para asegurar la inyección de dependencias
+            builder.RegisterType<AppAPITecnipesaConnect.Domain.Productos.Validators.AgregarOrdenaminetoValidator>()
+                .As<IValidator<AppAPITecnipesaConnect.Domain.Productos.DTOs.AgregarOrdenamientoDto>>()
+                .InstancePerLifetimeScope();
+
+            // Registrar EsperadoValidator específicamente para asegurar la inyección de dependencias
+            builder.RegisterType<AppAPITecnipesaConnect.Domain.Esperados.Validators.EsperadoValidator>()
+                .As<IValidator<AppAPITecnipesaConnect.Domain.Esperados.DTOs.EsperadoCreateDto>>()
+                .WithParameter(new ResolvedParameter(
+                    (pi, ctx) => pi.ParameterType == typeof(AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces.IProcesoLecturasRepository),
+                    (pi, ctx) => ctx.Resolve<AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces.IProcesoLecturasRepository>()))
+                .InstancePerLifetimeScope();
+
             // Registrar dependencias de Esperados
             builder.RegisterType<CreateEsperadosCommand>().As<ICreateEsperadosCommand>().InstancePerLifetimeScope();
             builder.RegisterType<GetEsperadosByFolioQuery>().As<IGetEsperadosByFolioQuery>().InstancePerLifetimeScope();
@@ -144,6 +163,16 @@ namespace AppAPITecnipesaConnect
                 .WithParameter("port", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:Port"] ?? "1883"))
                 .WithParameter("user", System.Configuration.ConfigurationManager.AppSettings["MQTT:User"] ?? "")
                 .WithParameter("password", System.Configuration.ConfigurationManager.AppSettings["MQTT:Password"] ?? "")
+                .InstancePerLifetimeScope();
+
+            // Registrar el servicio MQTT para procesos de lectura
+            builder.RegisterType<ProcesoLecturaMqttService>()
+                .As<IProcesoLecturaMqttService>()
+                .InstancePerLifetimeScope();
+
+            // Registrar servicios de ProcesoLectura
+            builder.RegisterType<AppAPITecnipesaConnect.Application.ProcesoLecturas.Services.ProcesoLecturaSearchService>()
+                .As<AppAPITecnipesaConnect.Application.ProcesoLecturas.Services.Interfaces.IProcesoLecturaSearchService>()
                 .InstancePerLifetimeScope();
 
             var container = builder.Build();

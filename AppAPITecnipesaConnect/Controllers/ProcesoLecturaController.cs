@@ -3,6 +3,7 @@ using AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands;
 using AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Queries;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Validators;
 using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
 using AppAPITecnipesaConnect.Infrastructure.Auth;
 using MediatR;
@@ -185,6 +186,18 @@ namespace AppAPITecnipesaConnect.Controllers
             try
             {
                 _logger.Information("Iniciando creación de proceso de lectura");
+
+                // Validar el DTO en el controlador (consistente con otros controladores)
+                var validator = new ProcesoLecturaCreateDtoValidator();
+                var validationResult = await validator.ValidateAsync(dto);
+                
+                if (!validationResult.IsValid)
+                {
+                    var errors = string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage));
+                    _logger.Warning("Validación fallida: {Errores}", errors);
+                    return BadRequest(errors);
+                }
+
                 var command = new CreateProcesoLecturaCommand(dto);
                 var result = await _mediator.Send(command);
                 return Ok(result);
@@ -212,6 +225,18 @@ namespace AppAPITecnipesaConnect.Controllers
             try
             {
                 _logger.Information("Iniciando actualización de estatus para proceso de lectura: {IdLectura}", dto.ID_Lectura);
+
+                // Validar el DTO en el controlador (consistente con otros controladores)
+                var validator = new UpdateProcesoLecturaEstatusDtoValidator();
+                var validationResult = await validator.ValidateAsync(dto);
+                
+                if (!validationResult.IsValid)
+                {
+                    var errors = string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage));
+                    _logger.Warning("Validación fallida: {Errores}", errors);
+                    return BadRequest(errors);
+                }
+
                 var command = new UpdateProcesoLecturaEstatusCommand(dto);                
                 var result = await _mediator.Send(command);
 

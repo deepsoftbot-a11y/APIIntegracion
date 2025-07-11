@@ -1,15 +1,13 @@
-using AppAPITecnipesaConnect.Domain.Mapa.Interfaces;
+using AppAPITecnipesaConnect.Application.ProcesoLecturas.Services.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
 using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
-using FluentValidation;
+using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
 using MediatR;
 using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Security.Policy;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -21,28 +19,32 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
     public class UpdateProcesoLecturaEstatusCommandHandler : IRequestHandler<UpdateProcesoLecturaEstatusCommand, ResultDto>
     {
         private readonly IProcesoLecturasRepository _procesoLecturasRepository;
-        private readonly IValidator<UpdateProcesoLecturaEstatusDto> _validator;
-        private readonly IMqttPublisherService _mqttPublisherService;
-        private readonly IMapaRepository _mapaRepository;
+        private readonly IProcesoLecturaMqttService _mqttService;
         private readonly ILogger _logger;
+        private readonly IProcesoLecturaSearchService _searchService;
+
+        // Constantes para estados del proceso
+        private static class ProcesoEstatus
+        {
+            public const int Activo = 1;
+            public const int Pausado = 2;
+            public const int Finalizado = 3;
+        }
 
         /// <summary>
         /// Constructor para inicializar las dependencias del manejador.
         /// </summary>
         /// <param name="procesoLecturasRepository">Repositorio de procesos de lectura.</param>
-        /// <param name="validator">Validador para el DTO de actualización.</param>
-        /// <param name="mqttPublisherService">Servicio para publicar mensajes MQTT.</param>
-        /// <param name="mapaRepository">Repositorio de mapas.</param>
+        /// <param name="mqttService">Servicio MQTT para procesos de lectura.</param>
+        /// <param name="searchService">Servicio de búsqueda de procesos de lectura.</param>
         public UpdateProcesoLecturaEstatusCommandHandler(
             IProcesoLecturasRepository procesoLecturasRepository,
-            IValidator<UpdateProcesoLecturaEstatusDto> validator,
-            IMqttPublisherService mqttPublisherService,
-            IMapaRepository mapaRepository)
+            IProcesoLecturaMqttService mqttService,
+            IProcesoLecturaSearchService searchService)
         {
             _procesoLecturasRepository = procesoLecturasRepository;
-            _validator = validator;
-            _mqttPublisherService = mqttPublisherService;
-            _mapaRepository = mapaRepository;
+            _mqttService = mqttService;
+            _searchService = searchService;
             _logger = Log.ForContext<UpdateProcesoLecturaEstatusCommandHandler>();
         }
 
@@ -62,155 +64,39 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
                 List<string> errores = new List<string>();
                 List<string> warnings = new List<string>();
 
-                // Validar el DTO
-                var validationResult = await _validator.ValidateAsync(request.Dto, cancellationToken);
-                _logger.Debug("Resultado de validación: {IsValid}, Errores: {Errors}", validationResult.IsValid, validationResult.Errors);
-                if (!validationResult.IsValid)
-                {
-                    var errors = string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage));
-                    _logger.Warning("Error de validación al actualizar estatus: {Errors}", errors);
-                    return new ResultDto { Success = false, Message = errors };
-                }
-
-                // Obtener el proceso de lectura
-                var procesoLectura = _procesoLecturasRepository.ReadByidLectura(request.Dto.ID_Lectura);
-                var estadoLectura = request.Dto.Estado_Lectura;
-                _logger.Debug("ProcesoLectura recuperado: {@ProcesoLectura}", procesoLectura);
-
+                // Buscar el proceso de lectura usando el servicio especializado
+                var procesoLectura = _searchService.FindByCriteria(request.Dto);
                 if (procesoLectura == null)
-                {
-                    var Ubicacion = new Ubicaciones_mdl
-                    {
-                        Instalacion = request.Dto.Instalacion,
-                        Almacen = request.Dto.Almacen,
-                        Zona = request.Dto.Zona
-                    };
-
-                    var procesos = _procesoLecturasRepository.ReadByUbicacion(Ubicacion);
-                    var cantidadProcesos = procesos.Count;
-
-                    switch (cantidadProcesos)
-                    {
-                        case 0:
-                            // No hay procesos en la ubicación
-                            return new ResultDto
-                            {
-                                Success = false,
-                                Message = "No se encontró ningún proceso de lectura en la ubicación.",
-                                Errors = new List<string>(),
-                                Warnings = new List<string>()
-                            };
-                        case 1:
-                            procesoLectura = procesos.First();
-                            if (procesoLectura.FOL_Estatus == 3) 
-                            {
-                                _logger.Warning("No se encontró el proceso de lectura con ID: {ID_Lectura}", request.Dto.ID_Lectura);
-                                return new ResultDto { Success = false, Message = "No se encontró el proceso de lectura o ya se encuentra finalizado." };
-                            }
-                            request.Dto.ID_Lectura = procesoLectura.FOL_Folio; // Asignar el ID del proceso encontrado
-                            break;
-                        default:
-                            // Hay más de un proceso en la ubicación
-                            var procesosWarnings = procesos.Where(p => p.FOL_Estatus != 3).Select(p => p.FOL_Folio).ToList();
-                            return new ResultDto
-                            {
-                                Success = false,
-                                Message = "Existen múltiples procesos de lectura en la ubicación.",
-                                Errors = new List<string>(),
-                                Warnings = procesosWarnings
-                            };
-                    }
-                }
-
-                if (/*procesoLectura == null || */procesoLectura.FOL_Estatus == 3)
                 {
                     _logger.Warning("No se encontró el proceso de lectura con ID: {ID_Lectura}", request.Dto.ID_Lectura);
                     return new ResultDto { Success = false, Message = "No se encontró el proceso de lectura o ya se encuentra finalizado." };
                 }
 
-                //Verificacion de Control_Baliza
-                _logger.Debug("Verificando control de baliza con permiso: {PermisoBaliza}", procesoLectura.FOL_ControlBaliza);
-
-                var balizaResult = await UpdateControlBaliza(request,
-                    procesoLectura.FOL_ControlBaliza,
-                    procesoLectura.INS_Clave,
-                    procesoLectura.ALM_Clave,
-                    procesoLectura.ZON_Clave);
-
-                _logger.Debug("Resultado de UpdateControlBaliza: {@BalizaResult}", balizaResult);
-
+                // Verificar control de baliza
+                var balizaResult = await UpdateControlBaliza(request, procesoLectura);
                 if (!balizaResult.Success)
                 {
-                    _logger.Warning("Error al actualizar baliza: {Message}", balizaResult.Message);
                     errores.Add(balizaResult.Message);
                 }
-                else
+                else if (!string.IsNullOrEmpty(balizaResult.Message))
                 {
-                    _logger.Information("Baliza actualizada correctamente para el ID: {ID_Lectura}", request.Dto.ID_Lectura);
                     warnings.Add(balizaResult.Message);
                 }
 
-                // Actualizar el estatus
-                if (request.Dto.Estado_Lectura != null)
+                // Actualizar el estatus si se proporciona
+                if (request.Dto.Estado_Lectura.HasValue)
                 {
-                    // Si se está intentando activar el proceso (Estado_Lectura = 1), verificar que no haya otro proceso activo
-                    if (request.Dto.Estado_Lectura == 1)
+                    var updateResult = await UpdateProcesoEstatus(request, procesoLectura);
+                    if (!updateResult.Success)
                     {
-                        var ubicacion = new Ubicaciones_mdl
-                        {
-                            Instalacion = procesoLectura.INS_Clave,
-                            Almacen = procesoLectura.ALM_Clave,
-                            Zona = procesoLectura.ZON_Clave
-                        };
-
-                        var procesosActivos = _procesoLecturasRepository.ReadByUbicacionActivos(ubicacion);
-                        _logger.Debug("Procesos activos encontrados para la ubicación: {@Ubicacion}, {@ProcesosActivos}", ubicacion, procesosActivos);
-                        var otrosProcesosActivos = procesosActivos.Where(x => x.FOL_Folio != request.Dto.ID_Lectura).ToList();
-
-                        if (otrosProcesosActivos.Any())
-                        {
-                            var errorMsg = "Ya existe un proceso de lectura activo en esta ubicación";
-                            _logger.Warning("No se puede activar el proceso {ID_Lectura} porque {Error}. Otros procesos activos: {@OtrosProcesosActivos}", request.Dto.ID_Lectura, errorMsg, otrosProcesosActivos);
-                            return new ResultDto { Success = false, Message = errorMsg, Errors = errores, Warnings = warnings };
-                        }
+                        return new ResultDto { Success = false, Message = updateResult.Message, Errors = errores, Warnings = warnings };
                     }
 
-                    _logger.Debug("Actualizando estatus del proceso de lectura. Estado anterior: {EstadoAnterior}, Nuevo estado: {NuevoEstado}", procesoLectura.FOL_Estatus, request.Dto.Estado_Lectura);
-                    procesoLectura.FOL_Estatus = request.Dto.Estado_Lectura ?? 0;
-                    var resultado = _procesoLecturasRepository.Update(procesoLectura);
-                    _logger.Debug("Resultado de actualización en repositorio: {Resultado}", resultado);
-
-                    if (!resultado)
+                    // Publicar información del proceso por MQTT
+                    var mqttResult = await _mqttService.NotificarActualizacionProcesoAsync(procesoLectura);
+                    if (!mqttResult)
                     {
-                        _logger.Warning("No se pudo actualizar el estatus del proceso de lectura: {ID_Lectura}", request.Dto.ID_Lectura);
-                        return new ResultDto { Success = false, Message = "No se pudo actualizar el estatus del proceso de lectura", Errors = errores, Warnings = warnings };
-                    }
-
-                    // comunicar por websocket
-
-                    var macaddress = _mapaRepository.getByUbicacion(procesoLectura.INS_Clave, procesoLectura.ALM_Clave, procesoLectura.ZON_Clave).Select(y => y.RFID_LECTOR.LEC_MAC).Distinct().ToList();
-
-                    foreach (var mac in macaddress)
-                    {
-                        var reader = new ReaderDto
-                        {
-                            macaddress = mac,
-                            ip = "",
-                            port = 1
-                        };
-
-                        _logger.Debug("Intentando publicar en MQTT: {Topic}, Payload: {@Payload}", $"{mac}/InfoProcess", reader);
-
-                        var publicado = await _mqttPublisherService.PublishAsync($"{mac}/InfoProcess", reader);
-
-                        _logger.Debug("Resultado de publicación MQTT: {Publicado} MAC: {macaddress}", publicado, mac);
-
-                        if (!publicado)
-                        {
-                            _logger.Warning("No se pudo publicar el estado del proceso por MQTT para el ID: {ID_Lectura}", request.Dto.ID_Lectura);
-                            errores.Add("Error al publicar el estado del proceso por MQTT");
-                        }
-
+                        errores.Add("Error al publicar el estado del proceso por MQTT");
                     }
                 }
 
@@ -229,7 +115,82 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
             }
         }
 
-        private async Task<ResultDto> UpdateControlBaliza(UpdateProcesoLecturaEstatusCommand request, bool PermisoBaliza, string instalacion, string almacen, string zona)
+        // Los métodos FindProcesoLectura y FindProcesoLecturaByUbicacion han sido movidos al ProcesoLecturaSearchService
+        // para mejor separación de responsabilidades y reutilización de código.
+
+        /// <summary>
+        /// Valida que no haya otros procesos activos en la misma ubicación.
+        /// </summary>
+        /// <param name="idLectura">ID del proceso actual.</param>
+        /// <param name="procesoLectura">Proceso de lectura a validar.</param>
+        /// <returns>Resultado de la validación.</returns>
+        private ResultDto ValidateProcesoActivo(string idLectura, RFID_FOLIO_LECTURAS procesoLectura)
+        {
+            var ubicacion = new Ubicaciones_mdl
+            {
+                Instalacion = procesoLectura.INS_Clave,
+                Almacen = procesoLectura.ALM_Clave,
+                Zona = procesoLectura.ZON_Clave
+            };
+
+            var procesosActivos = _searchService.GetActiveProcessesByLocation(ubicacion);
+            _logger.Debug("Procesos activos encontrados para la ubicación: {@Ubicacion}, {@ProcesosActivos}", ubicacion, procesosActivos);
+            
+            var otrosProcesosActivos = procesosActivos.Where(x => x.FOL_Folio != idLectura).ToList();
+
+            if (otrosProcesosActivos.Any())
+            {
+                var errorMsg = "Ya existe un proceso de lectura activo en esta ubicación";
+                _logger.Warning("No se puede activar el proceso {ID_Lectura} porque {Error}. Otros procesos activos: {@OtrosProcesosActivos}", 
+                    idLectura, errorMsg, otrosProcesosActivos);
+                return new ResultDto { Success = false, Message = errorMsg };
+            }
+
+            return new ResultDto { Success = true };
+        }
+
+        /// <summary>
+        /// Actualiza el estatus del proceso de lectura.
+        /// </summary>
+        /// <param name="request">Comando con los datos de actualización.</param>
+        /// <param name="procesoLectura">Proceso de lectura a actualizar.</param>
+        /// <returns>Resultado de la actualización.</returns>
+        private async Task<ResultDto> UpdateProcesoEstatus(UpdateProcesoLecturaEstatusCommand request, RFID_FOLIO_LECTURAS procesoLectura)
+        {
+            // Si se está intentando activar el proceso, validar que no haya otro activo
+            if (request.Dto.Estado_Lectura == ProcesoEstatus.Activo)
+            {
+                var validationResult = ValidateProcesoActivo(request.Dto.ID_Lectura, procesoLectura);
+                if (!validationResult.Success)
+                {
+                    return validationResult;
+                }
+            }
+
+            _logger.Debug("Actualizando estatus del proceso de lectura. Estado anterior: {EstadoAnterior}, Nuevo estado: {NuevoEstado}", 
+                procesoLectura.FOL_Estatus, request.Dto.Estado_Lectura);
+            
+            procesoLectura.FOL_Estatus = request.Dto.Estado_Lectura ?? 0;
+            var resultado = _procesoLecturasRepository.Update(procesoLectura);
+            
+            _logger.Debug("Resultado de actualización en repositorio: {Resultado}", resultado);
+
+            if (!resultado)
+            {
+                _logger.Warning("No se pudo actualizar el estatus del proceso de lectura: {ID_Lectura}", request.Dto.ID_Lectura);
+                return new ResultDto { Success = false, Message = "No se pudo actualizar el estatus del proceso de lectura" };
+            }
+
+            return new ResultDto { Success = true };
+        }
+
+        /// <summary>
+        /// Actualiza el control de baliza (luces y avisador acústico).
+        /// </summary>
+        /// <param name="request">Comando con los datos de control de baliza.</param>
+        /// <param name="procesoLectura">Proceso de lectura asociado.</param>
+        /// <returns>Resultado de la actualización de baliza.</returns>
+        private async Task<ResultDto> UpdateControlBaliza(UpdateProcesoLecturaEstatusCommand request, RFID_FOLIO_LECTURAS procesoLectura)
         {
             bool requiereBaliza =
                 (request.Dto.Avisador_Acustico.HasValue && request.Dto.Avisador_Acustico.Value >= -1) ||
@@ -238,7 +199,7 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
                 (request.Dto.Verde.HasValue && request.Dto.Verde.Value >= -1) ||
                 (request.Dto.Azul.HasValue && request.Dto.Azul.Value >= -1);
 
-            _logger.Debug("PermisoBaliza: {PermisoBaliza}, RequiereBaliza: {RequiereBaliza}", PermisoBaliza, requiereBaliza);
+            _logger.Debug("PermisoBaliza: {PermisoBaliza}, RequiereBaliza: {RequiereBaliza}", procesoLectura.FOL_ControlBaliza, requiereBaliza);
 
             if (!requiereBaliza)
             {
@@ -257,30 +218,41 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
 
             _logger.Debug("Datos para ControlBalizaDto: {@ControlBalizaDto}", controlBalizaDto);
 
-            if (!PermisoBaliza)
+            if (!procesoLectura.FOL_ControlBaliza)
             {
-                _logger.Warning("No se pudo comprobar el estatus de la baliza de control para el ID: {ID_Lectura}. PermisoBaliza: {PermisoBaliza}, RequiereBaliza: {RequiereBaliza}", request.Dto.ID_Lectura, PermisoBaliza, requiereBaliza);
+                _logger.Warning("No se pudo comprobar el estatus de la baliza de control para el ID: {ID_Lectura}. PermisoBaliza: {PermisoBaliza}, RequiereBaliza: {RequiereBaliza}", 
+                    request.Dto.ID_Lectura, procesoLectura.FOL_ControlBaliza, requiereBaliza);
                 return new ResultDto { Success = false, Message = "No se cuenta con la baliza de control" };
             }
 
-            var macaddress = _mapaRepository.getByUbicacion(instalacion, almacen, zona).Select(y => y.RFID_LECTOR.LEC_MAC).Distinct().ToList();
-
-            foreach (var item in macaddress)
-            {
-                _logger.Debug("Intentando publicar en MQTT: {Topic}, Payload: {@Payload}", $"{item}/Lights", controlBalizaDto);
-
-                var publicado = await _mqttPublisherService.PublishAsync($"{item}/Lights", controlBalizaDto);
-
-                _logger.Debug("Resultado de publicación MQTT: {Publicado} MAC: {macaddress}", publicado, item);
-
-                if (!publicado)
-                {
-                    _logger.Warning("No se pudo publicar el control de baliza por MQTT para el ID: {ID_Lectura}", request.Dto.ID_Lectura);
-                    return new ResultDto { Success = false, Message = "Error al publicar el control de baliza" };
-                }
-            }
-
-            return new ResultDto { Success = true, Message = "Baliza actualizada correctamente" };
+            var resultado = await _mqttService.NotificarControlBalizaAsync(controlBalizaDto, procesoLectura);
+            return resultado 
+                ? new ResultDto { Success = true, Message = "Baliza actualizada correctamente" }
+                : new ResultDto { Success = false, Message = "Error al publicar el control de baliza" };
         }
     }
 }
+
+/*
+ * ✅ FASE 2 - PROCESOLECTURAMQTTSERVICE COMPLETADA
+ * 
+ * IMPLEMENTACIÓN REALIZADA:
+ * ✅ 1. Interface IProcesoLecturaMqttService extendida con nuevos métodos
+ * ✅ 2. Servicio ProcesoLecturaMqttService implementado con funcionalidades adicionales
+ * ✅ 3. CommandHandler refactorizado para usar el servicio MQTT extendido
+ * ✅ 4. Métodos duplicados de MQTT removidos del CommandHandler
+ * ✅ 5. Constructor actualizado con inyección de dependencias
+ * ✅ 6. Lógica de comunicación MQTT centralizada y reutilizable
+ * 
+ * BENEFICIOS OBTENIDOS:
+ * ✅ Servicio MQTT reutilizable para todos los procesos de lectura
+ * ✅ Separación de responsabilidades de comunicación MQTT
+ * ✅ Código más testable y mantenible
+ * ✅ Lógica de MQTT centralizada
+ * ✅ Reducción de complejidad en CommandHandler
+ * ✅ Reutilización de código MQTT existente
+ * 
+ * PRÓXIMOS PASOS PARA FASE 2:
+ * 1. ProcesoLecturaValidationService
+ * 2. ProcesoLecturaStateService
+ */

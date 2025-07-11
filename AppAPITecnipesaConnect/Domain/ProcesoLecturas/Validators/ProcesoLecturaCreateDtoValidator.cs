@@ -14,12 +14,12 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Validators
                 .MaximumLength(200).WithMessage("El campo Campo_Libre no debe exceder los 200 caracteres.");
             RuleFor(x => x.Instalacion)
                 .NotEmpty().WithMessage("El campo Instalacion es obligatorio.")
-                .MaximumLength(15).WithMessage("El campo Instalacion no debe exceder los 15 caracteres.");
+                .MaximumLength(200).WithMessage("El campo Instalacion no debe exceder los 200 caracteres.");
             RuleFor(x => x.Almacen)
-                .MaximumLength(15).WithMessage("El campo Almacen no debe exceder los 15 caracteres.")
+                .MaximumLength(200).WithMessage("El campo Almacen no debe exceder los 200 caracteres.")
                 .NotEmpty().WithMessage("El campo Almacen es obligatorio.");
             RuleFor(x => x.Zona)
-                .MaximumLength(15).WithMessage("El campo Zona no debe exceder los 15 caracteres.")
+                .MaximumLength(200).WithMessage("El campo Zona no debe exceder los 200 caracteres.")
                 .NotEmpty().WithMessage("El campo Zona es obligatorio.");
             RuleFor(x => x.Tipo_Proceso)
                 .Must(x => x == 0 || x == 1 || x == 2)

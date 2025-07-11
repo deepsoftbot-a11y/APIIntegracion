@@ -21,7 +21,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Mapper
             return ExpressMapper.Mapper.Map<List<T>, List<ProductoDto>>(lista);
         }
 
-        public RFID_ARTICULO MapToEntity(ProductoAddDto dto)
+        public RFID_ARTICULO MapToEntity(ProductoAddDto dto, string usuClave)
         {
             var producto = new RFID_ARTICULO
             {
@@ -31,8 +31,9 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Mapper
                 ART_Dato1 = dto.Dato1,
                 ART_Dato2 = dto.Dato2,
                 ART_FechaRegistro = DateTime.Now,
+                ART_TipoIdentificacion = "EPC",
                 ART_Estatus = "V",
-                USU_Clave = "Administrador"
+                USU_Clave = usuClave ?? "Sistema" // Fallback si no se proporciona el usuario
             };
 
             if (dto.Ordenamientos != null && dto.Ordenamientos.Any())
@@ -50,7 +51,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Mapper
                         EPC_Dato2 = o.Dato2,
                         EPC_FechaRegistro = DateTime.Now,
                         EPC_Estatus = "V",
-                        USU_Clave = "Administrador"
+                        USU_Clave = usuClave ?? "Sistema"
                     }).ToList();
                 }
                 else
@@ -66,7 +67,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Mapper
                         TID_FechaRegistro = DateTime.Now,
                         //Agregamos EL campo de estatus cuando se crea un proceso con numero de serie
                         TID_Estatus = "V",
-                        USU_Clave = "Administrador"
+                        USU_Clave = usuClave ?? "Sistema"
                     }).ToList();
                 }
             }
@@ -74,12 +75,12 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Mapper
             return producto;
         }
 
-        public List<RFID_ARTICULO> MapToEntityList(List<ProductoAddDto> dtos)
+        public List<RFID_ARTICULO> MapToEntityList(List<ProductoAddDto> dtos, string usuClave)
         {
             if (dtos == null || !dtos.Any())
                 return new List<RFID_ARTICULO>();
 
-            return dtos.Select(MapToEntity).ToList();
+            return dtos.Select(dto => MapToEntity(dto, usuClave)).ToList();
         }
     }
 }

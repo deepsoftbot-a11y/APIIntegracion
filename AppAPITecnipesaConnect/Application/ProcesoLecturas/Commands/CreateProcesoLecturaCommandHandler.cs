@@ -1,11 +1,9 @@
 using AppAPITecnipesaConnect.Domain.Lecturas.Mapper;
-using AppAPITecnipesaConnect.Domain.Mapa.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
 using AppAPITecnipesaConnect.Domain.Ubicaciones.Interfaces;
 using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
-using FluentValidation;
 using MediatR;
 using Serilog;
 using System;
@@ -23,9 +21,7 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
         private readonly MapLecturas _mapLecturas;
         private readonly MapEsperado _mapEsperado;
         private readonly ILogger _logger;
-        private readonly IValidator<ProcesoLecturaCreateDto> _validator;
-        private readonly IMqttPublisherService _mqttPublisherService;
-        private readonly IMapaRepository _mapaRepository;
+        private readonly IProcesoLecturaMqttService _procesoLecturaMqttService;
 
         public CreateProcesoLecturaCommandHandler(
             IProcesoLecturasRepository procesoLecturasRepository,
@@ -33,18 +29,14 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
             MapProcesoLectura mapProcesoLectura,
             MapLecturas mapLecturas,
             MapEsperado mapEsperado,
-            IValidator<ProcesoLecturaCreateDto> validator,
-            IMqttPublisherService mqttPublisherService,
-            IMapaRepository mapaRepository)
+            IProcesoLecturaMqttService procesoLecturaMqttService)
         {
             _procesoLecturasRepository = procesoLecturasRepository;
             _ubicacionRepository = ubicacionRepository;
             _mapProcesoLectura = mapProcesoLectura;
             _mapLecturas = mapLecturas;
             _mapEsperado = mapEsperado;
-            _validator = validator;
-            _mqttPublisherService = mqttPublisherService;
-            _mapaRepository = mapaRepository;
+            _procesoLecturaMqttService = procesoLecturaMqttService;
             _logger = Log.ForContext<CreateProcesoLecturaCommandHandler>();
         }
 
@@ -55,20 +47,6 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
             {
                 var dto = request.Dto;
                 _logger.Information("Iniciando creación de proceso de lectura para Folio: {Folio}", dto.ID_Lectura);
-
-                // Validar el DTO
-                var validationResult = _validator.Validate(dto);
-                if (!validationResult.IsValid)
-                {
-                    foreach (var error in validationResult.Errors)
-                    {
-                        _logger.Warning("Validación fallida: {Error}", error.ErrorMessage);
-                        result.Errors.Add(error.ErrorMessage);
-                    }
-                    result.Success = false;
-                    result.Message = "Error de validación";
-                    return result;
-                }
 
                 // Verificar si ya existe el proceso
                 var procesoExistente = _procesoLecturasRepository.ReadByidLectura(dto.ID_Lectura);
@@ -125,34 +103,16 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
                     result.Success = true;
                     result.Message = successMsg;
 
-                    // comunicar por MQTT
+                    // Notificar activación por MQTT si el proceso está activo
                     if (procesoLectura.FOL_Estatus == 1)
                     {
-                        // comunicar por websocket
+                        var notificacionExitosa = await _procesoLecturaMqttService.NotificarActivacionProcesoAsync(
+                            dto, dto.Instalacion, dto.Almacen, dto.Zona);
 
-                        var macaddress = _mapaRepository.getByUbicacion(procesoLectura.INS_Clave, procesoLectura.ALM_Clave, procesoLectura.ZON_Clave).Select(y => y.RFID_LECTOR.LEC_MAC).Distinct().ToList();
-
-                        foreach (var mac in macaddress)
+                        if (!notificacionExitosa)
                         {
-                            var reader = new ReaderDto
-                            {
-                                macaddress = mac,
-                                ip = "",
-                                port = 1
-                            };
-
-                            _logger.Debug("Intentando publicar en MQTT: {Topic}, Payload: {@Payload}", $"{mac}/InfoProcess", reader);
-
-                            var publicado = await _mqttPublisherService.PublishAsync($"{mac}/InfoProcess", reader);
-
-                            _logger.Debug("Resultado de publicación MQTT: {Publicado} MAC: {macaddress}", publicado, mac);
-
-                            if (!publicado)
-                            {
-                                _logger.Warning("No se pudo publicar el estado del proceso por MQTT para el ID: {ID_Lectura}", request.Dto.ID_Lectura);
-                                //return new ResultDto { Success = false, Message = "Error al publicar el estado del proceso" };
-                            }
-
+                            _logger.Warning("No se pudo completar la notificación MQTT para el proceso: {ID_Lectura}", request.Dto.ID_Lectura);
+                            // No fallamos la operación principal por problemas de MQTT
                         }
                     }
                 }

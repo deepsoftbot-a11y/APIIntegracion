@@ -2,7 +2,9 @@ using AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadoById;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadosByFolio;
 using AppAPITecnipesaConnect.Domain.Esperados.DTOs;
+using AppAPITecnipesaConnect.Domain.Esperados.Validators;
 using AppAPITecnipesaConnect.Infrastructure.Auth;
+using FluentValidation;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -24,17 +26,20 @@ namespace AppAPITecnipesaConnect.Controllers
         private readonly ICreateEsperadosCommand _createEsperadosCommand;
         private readonly IGetEsperadosByFolioQuery _getEsperadosByFolioQuery;
         private readonly IGetEsperadoByIdQuery _getEsperadoByIdQuery;
+        private readonly IValidator<EsperadoCreateDto> _validator;
         private readonly ILogger _logger = Log.ForContext<EsperadosController>();
         private static readonly Regex FolioRegex = new Regex(@"^[A-Za-z0-9-]+$", RegexOptions.Compiled);
 
         public EsperadosController(
             ICreateEsperadosCommand createEsperadosCommand,
             IGetEsperadosByFolioQuery getEsperadosByFolioQuery,
-            IGetEsperadoByIdQuery getEsperadoByIdQuery)
+            IGetEsperadoByIdQuery getEsperadoByIdQuery,
+            IValidator<EsperadoCreateDto> validator)
         {
             _createEsperadosCommand = createEsperadosCommand ?? throw new ArgumentNullException(nameof(createEsperadosCommand));
             _getEsperadosByFolioQuery = getEsperadosByFolioQuery ?? throw new ArgumentNullException(nameof(getEsperadosByFolioQuery));
             _getEsperadoByIdQuery = getEsperadoByIdQuery ?? throw new ArgumentNullException(nameof(getEsperadoByIdQuery));
+            _validator = validator ?? throw new ArgumentNullException(nameof(validator));
         }
 
         /// <summary>
@@ -60,6 +65,14 @@ namespace AppAPITecnipesaConnect.Controllers
                     return Content(HttpStatusCode.BadRequest, new { error = "La lista de esperados no puede estar vacía" });
                 }
 
+                // Validar DTOs en el controlador (responsabilidad correcta)
+                var validationErrors = await ValidateEsperados(esperados);
+                if (validationErrors.Any())
+                {
+                    _logger.Warning("Errores de validación en los DTOs: {Errores}", string.Join(", ", validationErrors));
+                    return Content(HttpStatusCode.BadRequest, new { errors = validationErrors });
+                }
+
                 var (success, errors) = await _createEsperadosCommand.Execute(esperados);
                 
                 if (!success)
@@ -76,6 +89,27 @@ namespace AppAPITecnipesaConnect.Controllers
                 _logger.Error(ex, "Error inesperado al crear esperados");
                 return InternalServerError();
             }
+        }
+
+        /// <summary>
+        /// Valida la lista de esperados usando FluentValidation
+        /// </summary>
+        /// <param name="esperados">Lista de esperados a validar</param>
+        /// <returns>Lista de errores de validación</returns>
+        private async Task<List<string>> ValidateEsperados(List<EsperadoCreateDto> esperados)
+        {
+            var validationErrors = new List<string>();
+            
+            foreach (var esperado in esperados)
+            {
+                var validationResult = await _validator.ValidateAsync(esperado);
+                if (!validationResult.IsValid)
+                {
+                    validationErrors.AddRange(validationResult.Errors.Select(e => e.ErrorMessage));
+                }
+            }
+
+            return validationErrors;
         }
 
         /// <summary>

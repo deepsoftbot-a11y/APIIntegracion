@@ -27,7 +27,7 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             {
                 _logger.Information("Iniciando actualización del producto con clave {Clave}", request.Producto.Clave);
                 
-                var productoEntity = _mapProductos.MapToEntity(request.Producto);
+                var productoEntity = _mapProductos.MapToEntity(request.Producto, request.UsuClave);
                 await _productoRepository.UpdateAsync(productoEntity);
                 
                 _logger.Information("Producto actualizado exitosamente");

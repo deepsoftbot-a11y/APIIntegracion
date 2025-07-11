@@ -1,5 +1,3 @@
-using System;
-
 namespace AppAPITecnipesaConnect.Domain.Esperados.DTOs
 {
     public class EsperadoCreateDto

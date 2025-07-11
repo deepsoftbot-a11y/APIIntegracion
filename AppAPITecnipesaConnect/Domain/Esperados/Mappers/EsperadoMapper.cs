@@ -8,6 +8,14 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Mappers
 {
     public static class EsperadoMapper
     {
+        private static string NormalizeString(string value)
+        {
+            if (string.IsNullOrEmpty(value) || string.IsNullOrWhiteSpace(value))
+                return null;
+            
+            return value.Trim();
+        }
+
         private static DateTime? ParseFechaCaducidad(string fecha)
         {
             if (string.IsNullOrEmpty(fecha))
@@ -23,15 +31,15 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Mappers
         {
             return new RFID_ESPERADO
             {
-                FOL_Folio = dto.ID_Lectura,
-                ESP_Producto = dto.Producto,
+                FOL_Folio = NormalizeString(dto.ID_Lectura),
+                ESP_Producto = NormalizeString(dto.Producto),
                 ESP_Cantidad = dto.Cantidad,
-                ESP_NS = dto.NS,
-                ESP_LO = dto.Lote,
+                ESP_NS = NormalizeString(dto.NS),
+                ESP_LO = NormalizeString(dto.Lote),
                 ESP_FC = ParseFechaCaducidad(dto.CAD),
-                ESP_IDE = dto.Identificador,
-                ESP_Dato1 = dto.Dato1,
-                ESP_Dato2 = dto.Dato2
+                ESP_IDE = NormalizeString(dto.Identificador),
+                ESP_Dato1 = NormalizeString(dto.Dato1),
+                ESP_Dato2 = NormalizeString(dto.Dato2)
             };
         }
 
@@ -63,15 +71,15 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Mappers
 
         public static void UpdateEntity(RFID_ESPERADO entity, EsperadoCreateDto dto)
         {
-            entity.FOL_Folio = dto.ID_Lectura;
-            entity.ESP_Producto = dto.Producto;
+            entity.FOL_Folio = NormalizeString(dto.ID_Lectura);
+            entity.ESP_Producto = NormalizeString(dto.Producto);
             entity.ESP_Cantidad = dto.Cantidad;
-            entity.ESP_NS = dto.NS;
-            entity.ESP_LO = dto.Lote;
+            entity.ESP_NS = NormalizeString(dto.NS);
+            entity.ESP_LO = NormalizeString(dto.Lote);
             entity.ESP_FC = ParseFechaCaducidad(dto.CAD);
-            entity.ESP_IDE = dto.Identificador;
-            entity.ESP_Dato1 = dto.Dato1;
-            entity.ESP_Dato2 = dto.Dato2;
+            entity.ESP_IDE = NormalizeString(dto.Identificador);
+            entity.ESP_Dato1 = NormalizeString(dto.Dato1);
+            entity.ESP_Dato2 = NormalizeString(dto.Dato2);
         }
     }
 } 

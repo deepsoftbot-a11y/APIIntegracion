@@ -27,7 +27,7 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             {
                 _logger.Information("Iniciando creación de nuevo producto");
                 
-                var productoEntity = _mapProductos.MapToEntity(request.Producto);
+                var productoEntity = _mapProductos.MapToEntity(request.Producto, request.UsuClave);
                 var producto = await _productoRepository.AddAsync(productoEntity);
                 
                 if (producto != null)

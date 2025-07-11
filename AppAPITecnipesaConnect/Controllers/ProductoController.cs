@@ -89,19 +89,27 @@ namespace AppAPITecnipesaConnect.Controllers
             {
                 _logger.Information("Iniciando creación de nuevo producto");
 
-                var validationResult = _productoValidator.Validate(producto);
+                var validationResult = await _productoValidator.ValidateAsync(producto);
                 if (!validationResult.IsValid)
                 {
                     _logger.Warning("Validación fallida: {Errores}", string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
                     return BadRequest(string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
                 }
 
-                var command = new CreateProductoCommand(producto);
+                // Obtener el usuario actual desde el token JWT
+                var usuClave = UserHelper.GetCurrentUserId(this);
+                if (string.IsNullOrEmpty(usuClave))
+                {
+                    _logger.Warning("No se pudo obtener el usuario del token JWT");
+                    return BadRequest("No se pudo identificar al usuario");
+                }
+
+                var command = new CreateProductoCommand(producto, usuClave);
                 var result = await _mediator.Send(command);
 
                 if (result)
                 {
-                    _logger.Information("Producto creado exitosamente");
+                    _logger.Information("Producto creado exitosamente por el usuario: {Usuario}", usuClave);
                     return Ok();
                 }
 
@@ -132,7 +140,7 @@ namespace AppAPITecnipesaConnect.Controllers
             {
                 _logger.Information("Iniciando agregar ordenamiento");
 
-                var validationResult = _ordenamientoValidator.Validate(Ordenamineto);
+                var validationResult = await _ordenamientoValidator.ValidateAsync(Ordenamineto);
 
                 if (!validationResult.IsValid)
                 {
@@ -140,12 +148,20 @@ namespace AppAPITecnipesaConnect.Controllers
                     return BadRequest(string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
                 }
 
-                var command = new AgregarOrdenamientoCommand (Ordenamineto);
+                // Obtener el usuario actual desde el token JWT
+                var usuClave = UserHelper.GetCurrentUserId(this);
+                if (string.IsNullOrEmpty(usuClave))
+                {
+                    _logger.Warning("No se pudo obtener el usuario del token JWT");
+                    return BadRequest("No se pudo identificar al usuario");
+                }
+
+                var command = new AgregarOrdenamientoCommand(Ordenamineto, usuClave);
                 var result = await _mediator.Send(command);
 
                 if (result)
                 {
-                    _logger.Information("Producto creado exitosamente");
+                    _logger.Information("Ordenamiento agregado exitosamente por el usuario: {Usuario}", usuClave);
                     return Ok();
                 }
 
@@ -193,16 +209,24 @@ namespace AppAPITecnipesaConnect.Controllers
                     _logger.Warning("Validación fallida para {Cantidad} productos", errores.Count);
                     return Content(HttpStatusCode.BadRequest, new { Errores = errores });
                 }
+
+                // Obtener el usuario actual desde el token JWT
+                var usuClave = UserHelper.GetCurrentUserId(this);
+                if (string.IsNullOrEmpty(usuClave))
+                {
+                    _logger.Warning("No se pudo obtener el usuario del token JWT");
+                    return BadRequest("No se pudo identificar al usuario");
+                }
                 
-                var command = new CreateProductosBulkCommand(productos);
+                var command = new CreateProductosBulkCommand(productos, usuClave);
                 var result = await _mediator.Send(command);
                 
                 if (result)
                 {
-                    _logger.Information("Productos creados exitosamente");
-                    return Ok("Productos creados exitosamente");
+                    _logger.Information("Productos creados exitosamente por el usuario: {Usuario}", usuClave);
+                    return Ok();
                 }
-                
+
                 _logger.Warning("No se pudieron crear los productos");
                 return BadRequest("No se pudieron crear los productos");
             }
@@ -230,19 +254,27 @@ namespace AppAPITecnipesaConnect.Controllers
             {
                 _logger.Information("Iniciando actualización del producto");
 
-                var validationResult = _productoValidator.Validate(producto);
+                var validationResult = await _productoValidator.ValidateAsync(producto);
                 if (!validationResult.IsValid)
                 {
                     _logger.Warning("Validación fallida: {Errores}", string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
                     return BadRequest(string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
                 }
 
-                var command = new UpdateProductoCommand(producto);
+                // Obtener el usuario actual desde el token JWT
+                var usuClave = UserHelper.GetCurrentUserId(this);
+                if (string.IsNullOrEmpty(usuClave))
+                {
+                    _logger.Warning("No se pudo obtener el usuario del token JWT");
+                    return BadRequest("No se pudo identificar al usuario");
+                }
+
+                var command = new UpdateProductoCommand(producto, usuClave);
                 var result = await _mediator.Send(command);
 
                 if (result)
                 {
-                    _logger.Information("Producto actualizado exitosamente");
+                    _logger.Information("Producto actualizado exitosamente por el usuario: {Usuario}", usuClave);
                     return Ok();
                 }
                 
