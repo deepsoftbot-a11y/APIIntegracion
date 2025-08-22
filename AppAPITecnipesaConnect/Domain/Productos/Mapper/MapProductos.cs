@@ -82,5 +82,100 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Mapper
 
             return dtos.Select(dto => MapToEntity(dto, usuClave)).ToList();
         }
+
+        public RFID_ARTICULO MapToEntity(ProductoUpdateDto dto, string usuClave)
+        {
+            var producto = new RFID_ARTICULO
+            {
+                ART_Clave = dto.Clave,
+                ART_Descripcion = dto.Descripcion,
+                ART_Dato1 = dto.Dato1,
+                ART_Dato2 = dto.Dato2,
+                USU_Clave = usuClave ?? "Sistema" // Fallback si no se proporciona el usuario
+            };
+
+            if (dto.Ordenamientos != null && dto.Ordenamientos.Any())
+            {
+                // Para actualización, asumimos que el tipo de ordenamiento ya está establecido
+                // y solo actualizamos los datos básicos
+                producto.RFID_ARTICULO_EPC = dto.Ordenamientos.Select(o => new RFID_ARTICULO_EPC
+                {
+                    ART_Clave = dto.Clave,
+                    EPC_LOTE = o.Lote,
+                    EPC_Fec_Caducidad = !string.IsNullOrEmpty(o.Caducidad) ? DateTime.Parse(o.Caducidad) : (DateTime?)null,
+                    EPC_EPC = o.Identificador,
+                    EPC_Dato1 = o.Dato1,
+                    EPC_Dato2 = o.Dato2,
+                    USU_Clave = usuClave ?? "Sistema"
+                }).ToList();
+            }
+
+            return producto;
+        }
+
+        /// <summary>
+        /// Mapea los datos de actualización a una entidad existente
+        /// </summary>
+        /// <param name="productoExistente">Entidad existente a actualizar</param>
+        /// <param name="dto">Datos de actualización</param>
+        public void MapToExistingEntity(RFID_ARTICULO productoExistente, ProductoUpdateDto dto)
+        {
+            // Actualizar solo los campos permitidos
+            productoExistente.ART_Descripcion = dto.Descripcion;
+            productoExistente.ART_Dato1 = dto.Dato1;
+            productoExistente.ART_Dato2 = dto.Dato2;
+
+            // Actualizar ordenamientos si se proporcionan
+            if (dto.Ordenamientos != null && dto.Ordenamientos.Any())
+            {
+                // Determinar el tipo de ordenamiento basado en el producto existente
+                if (productoExistente.TOR_Clave == "NS")
+                {
+                    // Para tipo "NS" usar RFID_TID
+                    if (productoExistente.RFID_TID != null)
+                    {
+                        // Actualizar solo los TID que coincidan con los identificadores proporcionados
+                        foreach (var ordenamiento in dto.Ordenamientos)
+                        {
+                            var tidExistente = productoExistente.RFID_TID
+                                .FirstOrDefault(t => t.TID_Clave == ordenamiento.Identificador);
+
+                            // El identificador ya fue validado en el controlador, por lo que debe existir
+                            if (tidExistente != null)
+                            {
+                                // Actualizar el TID existente
+                                tidExistente.TID_NumSerie = ordenamiento.Numero_Serie;
+                                tidExistente.TID_Dato1 = ordenamiento.Dato1;
+                                tidExistente.TID_Dato2 = ordenamiento.Dato2;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    // Para todos los demás tipos usar RFID_ARTICULO_EPC
+                    if (productoExistente.RFID_ARTICULO_EPC != null)
+                    {
+                        // Actualizar solo los EPC que coincidan con los identificadores proporcionados
+                        foreach (var ordenamiento in dto.Ordenamientos)
+                        {
+                            var epcExistente = productoExistente.RFID_ARTICULO_EPC
+                                .FirstOrDefault(e => e.EPC_EPC == ordenamiento.Identificador);
+
+                            // El identificador ya fue validado en el controlador, por lo que debe existir
+                            if (epcExistente != null)
+                            {
+                                // Actualizar solo los campos modificables del EPC existente
+                                epcExistente.EPC_LOTE = ordenamiento.Lote;
+                                epcExistente.EPC_Fec_Caducidad = !string.IsNullOrEmpty(ordenamiento.Caducidad) ? DateTime.Parse(ordenamiento.Caducidad) : (DateTime?)null;
+                                epcExistente.EPC_Dato1 = ordenamiento.Dato1;
+                                epcExistente.EPC_Dato2 = ordenamiento.Dato2;
+                                // No se actualiza ART_Clave porque ya está establecida y es inmutable
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

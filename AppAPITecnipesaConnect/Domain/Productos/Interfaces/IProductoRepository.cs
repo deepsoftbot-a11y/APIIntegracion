@@ -25,6 +25,8 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Interfaces
         Task<IEnumerable<RFID_TID>> AddOrdenamientoTID(IEnumerable<RFID_TID> dto);
         Task<bool> ExisteIdentificadorEnEPC(string identificador);
         Task<bool> ExisteIdentificadorEnTID(string identificador);
+        Task<bool> ExisteIdentificadorEnEPCPorProducto(string identificador, string productoClave);
+        Task<bool> ExisteIdentificadorEnTIDPorProducto(string identificador, string productoClave);
         Task<bool> ExisteClaveProductoAsync(string clave);
         Task<string> ObtenerTipoOrdenamientoPorClaveAsync(string clave);
         Task<RFID_ARTICULO> GetByClaveAsync(string clave);

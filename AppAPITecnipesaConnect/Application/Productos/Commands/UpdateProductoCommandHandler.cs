@@ -27,8 +27,21 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             {
                 _logger.Information("Iniciando actualización del producto con clave {Clave}", request.Producto.Clave);
                 
-                var productoEntity = _mapProductos.MapToEntity(request.Producto, request.UsuClave);
-                await _productoRepository.UpdateAsync(productoEntity);
+                // Obtener la entidad existente
+                var productoExistente = await _productoRepository.GetByClaveAsync(request.Producto.Clave);
+                if (productoExistente == null)
+                {
+                    _logger.Warning("Producto con clave {Clave} no encontrado", request.Producto.Clave);
+                    return false;
+                }
+                
+                // Mapear los datos de actualización a la entidad existente
+                _mapProductos.MapToExistingEntity(productoExistente, request.Producto);
+                
+                // Actualizar el usuario que realizó la modificación
+                productoExistente.USU_Clave = request.UsuClave;
+                
+                await _productoRepository.UpdateAsync(productoExistente);
                 
                 _logger.Information("Producto actualizado exitosamente");
                 return true;

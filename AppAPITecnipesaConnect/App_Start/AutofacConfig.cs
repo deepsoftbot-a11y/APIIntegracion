@@ -134,6 +134,11 @@ namespace AppAPITecnipesaConnect
                 .As<IValidator<AppAPITecnipesaConnect.Domain.Productos.DTOs.ProductoAddDto>>()
                 .InstancePerLifetimeScope();
 
+            // Registrar ProductoUpdateValidator específicamente para asegurar la inyección de dependencias
+            builder.RegisterType<AppAPITecnipesaConnect.Domain.Productos.Validators.ProductoUpdateValidator>()
+                .As<IValidator<AppAPITecnipesaConnect.Domain.Productos.DTOs.ProductoUpdateDto>>()
+                .InstancePerLifetimeScope();
+
             // Registrar AgregarOrdenaminetoValidator específicamente para asegurar la inyección de dependencias
             builder.RegisterType<AppAPITecnipesaConnect.Domain.Productos.Validators.AgregarOrdenaminetoValidator>()
                 .As<IValidator<AppAPITecnipesaConnect.Domain.Productos.DTOs.AgregarOrdenamientoDto>>()

@@ -371,38 +371,9 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             {
                 _logger.Information("Iniciando actualización de producto. Clave: {Clave}", producto?.ART_Clave);
                 
-                var existingProduct = await _context.RFID_ARTICULO.FindAsync(producto.ART_Clave);
-                if (existingProduct == null)
-                {
-                    _logger.Warning("No se encontró el producto con clave {Clave} para actualizar", producto.ART_Clave);
-                    throw new Exception($"No se encontró el producto con clave {producto.ART_Clave}");
-                }
-
-                _logger.Debug("Producto existente encontrado, procediendo con la actualización");
-                _context.Entry(existingProduct).CurrentValues.SetValues(producto);
+                // El producto ya viene modificado por el mapper, solo necesitamos persistir los cambios
+                // Entity Framework detectará automáticamente todos los cambios en el producto y sus colecciones
                 
-                // Actualizar las colecciones relacionadas
-                if (producto.RFID_ARTICULO_EPC != null)
-                {
-                    _logger.Debug("Actualizando {Cantidad} EPCs relacionados", producto.RFID_ARTICULO_EPC.Count);
-                    existingProduct.RFID_ARTICULO_EPC.Clear();
-                    foreach (var epc in producto.RFID_ARTICULO_EPC)
-                    {
-                        epc.ART_Clave = producto.ART_Clave;
-                        existingProduct.RFID_ARTICULO_EPC.Add(epc);
-                    }
-                }
-
-                if (producto.RFID_TID != null)
-                {
-                    _logger.Debug("Actualizando {Cantidad} TIDs relacionados", producto.RFID_TID.Count);
-                    existingProduct.RFID_TID.Clear();
-                    foreach (var tid in producto.RFID_TID)
-                    {                       
-                        existingProduct.RFID_TID.Add(tid);
-                    }
-                }
-
                 await _context.SaveChangesAsync();
                 _logger.Information("Producto actualizado exitosamente. Clave: {Clave}", producto.ART_Clave);
             }
@@ -585,6 +556,44 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             {
                 _logger.Error(ex, "Error al obtener el tipo de ordenamiento por clave: {Clave}", clave);
                 throw new Exception($"Error al obtener el tipo de ordenamiento por clave: {ex.Message}");
+            }
+        }
+
+        public async Task<bool> ExisteIdentificadorEnEPCPorProducto(string identificador, string productoClave)
+        {
+            try
+            {
+                _logger.Debug("Verificando existencia de identificador en EPC para producto: {Identificador}, Producto: {ProductoClave}", identificador, productoClave);
+                
+                var existe = await _context.RFID_ARTICULO_EPC.AnyAsync(e => e.EPC_EPC == identificador && e.ART_Clave == productoClave);
+                
+                _logger.Debug("Resultado de verificación EPC por producto para identificador {Identificador}: {Existe}", identificador, existe);
+                
+                return existe;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al verificar existencia de identificador en EPC por producto: {Identificador}, Producto: {ProductoClave}", identificador, productoClave);
+                throw;
+            }
+        }
+
+        public async Task<bool> ExisteIdentificadorEnTIDPorProducto(string identificador, string productoClave)
+        {
+            try
+            {
+                _logger.Debug("Verificando existencia de identificador en TID para producto: {Identificador}, Producto: {ProductoClave}", identificador, productoClave);
+                
+                var existe = await _context.RFID_TID.AnyAsync(t => t.TID_Clave == identificador && t.TID_Asignado == productoClave);
+                
+                _logger.Debug("Resultado de verificación TID por producto para identificador {Identificador}: {Existe}", identificador, existe);
+                
+                return existe;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error al verificar existencia de identificador en TID por producto: {Identificador}, Producto: {ProductoClave}", identificador, productoClave);
+                throw;
             }
         }
     }

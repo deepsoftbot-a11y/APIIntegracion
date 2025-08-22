@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using FluentValidation;
 using System.Net;
 using AppAPITecnipesaConnect.Infrastructure.Auth;
+using AppAPITecnipesaConnect.Domain.Productos.Validators;
 
 namespace AppAPITecnipesaConnect.Controllers
 {
@@ -24,6 +25,7 @@ namespace AppAPITecnipesaConnect.Controllers
         private readonly IMediator _mediator;
         private readonly ILogger _logger;
         private readonly IValidator<ProductoAddDto> _productoValidator;
+        private readonly IValidator<ProductoUpdateDto> _productoUpdateValidator;
         private readonly IValidator<AgregarOrdenamientoDto> _ordenamientoValidator;
 
         /// <summary>
@@ -31,14 +33,18 @@ namespace AppAPITecnipesaConnect.Controllers
         /// </summary>
         /// <param name="mediator">Instancia de MediatR para el manejo de comandos y consultas</param>
         /// <param name="productoValidator">Validador de productos</param>
+        /// <param name="productoUpdateValidator">Validador de productos para actualización</param>
+        /// <param name="ordenamientoValidator">Validador de ordenamientos</param>
         public ProductoController(
             IMediator mediator,
             IValidator<ProductoAddDto> productoValidator,
+            IValidator<ProductoUpdateDto> productoUpdateValidator,
             IValidator<AgregarOrdenamientoDto> ordenamientoValidator)
         {
             _mediator = mediator;
             _logger = Log.ForContext<ProductoController>();
             _productoValidator = productoValidator;
+            _productoUpdateValidator = productoUpdateValidator;
             _ordenamientoValidator = ordenamientoValidator;
         }
 
@@ -244,17 +250,18 @@ namespace AppAPITecnipesaConnect.Controllers
         /// <returns>Resultado de la operación</returns>
         /// <response code="200">Producto actualizado exitosamente</response>
         /// <response code="400">Error en la solicitud</response>
+        /// <response code="404">Producto no encontrado</response>
         /// <response code="500">Error interno del servidor</response>
         /// <response code="401">No autorizado</response>
         [HttpPut]
         [Route("Actualizar")]
-        public async Task<IHttpActionResult> Update([FromBody] ProductoAddDto producto)
+        public async Task<IHttpActionResult> Update([FromBody] ProductoUpdateDto producto)
         {
             try
             {
-                _logger.Information("Iniciando actualización del producto");
+                _logger.Information("Iniciando actualización del producto con clave: {Clave}", producto?.Clave);
 
-                var validationResult = await _productoValidator.ValidateAsync(producto);
+                var validationResult = await _productoUpdateValidator.ValidateAsync(producto);
                 if (!validationResult.IsValid)
                 {
                     _logger.Warning("Validación fallida: {Errores}", string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
@@ -275,11 +282,11 @@ namespace AppAPITecnipesaConnect.Controllers
                 if (result)
                 {
                     _logger.Information("Producto actualizado exitosamente por el usuario: {Usuario}", usuClave);
-                    return Ok();
+                    return Ok(new { Message = "Producto actualizado exitosamente" });
                 }
                 
-                _logger.Warning("No se pudo actualizar el producto");
-                return BadRequest("No se pudo actualizar el producto");
+                _logger.Warning("No se pudo actualizar el producto con clave: {Clave}", producto?.Clave);
+                return NotFound();
             }
             catch (Exception ex)
             {

@@ -1,6 +1,6 @@
-using FluentValidation;
 using AppAPITecnipesaConnect.Domain.Productos.DTOs;
 using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
+using FluentValidation;
 
 namespace AppAPITecnipesaConnect.Domain.Productos.Validators
 {
