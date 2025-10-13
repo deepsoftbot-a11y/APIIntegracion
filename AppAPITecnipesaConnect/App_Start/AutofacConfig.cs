@@ -162,13 +162,18 @@ namespace AppAPITecnipesaConnect
 
             builder.RegisterType<AuthService>().As<IAuthService>().InstancePerLifetimeScope();
 
+            // Configuración MQTT optimizada con parámetros avanzados
             builder.RegisterType<MqttPublisherService>()
                 .As<IMqttPublisherService>()
                 .WithParameter("host", System.Configuration.ConfigurationManager.AppSettings["MQTT:Host"] ?? "localhost")
                 .WithParameter("port", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:Port"] ?? "1883"))
                 .WithParameter("user", System.Configuration.ConfigurationManager.AppSettings["MQTT:User"] ?? "")
                 .WithParameter("password", System.Configuration.ConfigurationManager.AppSettings["MQTT:Password"] ?? "")
-                .InstancePerLifetimeScope();
+                .WithParameter("connectionTimeoutSeconds", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:ConnectionTimeoutSeconds"] ?? "10"))
+                .WithParameter("publishTimeoutSeconds", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:PublishTimeoutSeconds"] ?? "5"))
+                .WithParameter("useWebSocket", bool.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:UseWebSocket"] ?? "false"))
+                .WithParameter("circuitBreakerFailureThreshold", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:CircuitBreakerFailureThreshold"] ?? "5"))
+                .SingleInstance(); // Cambiado a Singleton para reutilizar conexión
 
             // Registrar el servicio MQTT para procesos de lectura
             builder.RegisterType<ProcesoLecturaMqttService>()

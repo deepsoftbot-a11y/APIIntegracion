@@ -45,7 +45,7 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Validators
                 .MaximumLength(35).WithMessage("El lote no debe exceder los 35 caracteres");
 
             RuleFor(x => x.CAD)
-                .Must(caducidad => string.IsNullOrEmpty(caducidad) || DateTime.TryParse(caducidad, out DateTime fecha) && fecha <= DateTime.Now)
+                .Must(caducidad => string.IsNullOrEmpty(caducidad) || DateTime.TryParse(caducidad,out _))
                 .WithMessage("La fecha de caducidad no puede ser futura o debe tener un formato válido");
 
             RuleFor(x => x.Identificador)

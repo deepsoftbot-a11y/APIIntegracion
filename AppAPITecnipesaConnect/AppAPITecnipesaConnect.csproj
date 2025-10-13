@@ -333,6 +333,7 @@
     <Compile Include="App_Start\SwaggerConfig.cs" />
     <Compile Include="Controllers\EsperadosController.cs" />
     <Compile Include="Controllers\LecturaController.cs" />
+    <Compile Include="Controllers\MqttHealthController.cs" />
     <Compile Include="Controllers\ProcesoLecturaController.cs" />
     <Compile Include="Controllers\UbicacionController.cs" />
     <Compile Include="Controllers\UsuarioController.cs" />
@@ -484,6 +485,9 @@
     <Compile Include="Infrastructure\Services\BBDD\SEG_USUARIOS.cs">
       <DependentUpon>BD_TC.tt</DependentUpon>
     </Compile>
+    <Compile Include="Infrastructure\Services\MqttCircuitBreaker.cs" />
+    <Compile Include="Infrastructure\Services\MqttClientPool.cs" />
+    <Compile Include="Infrastructure\Services\MqttHealthCheckService.cs" />
     <Compile Include="Infrastructure\Services\MqttPublisherService.cs" />
     <Compile Include="Infrastructure\Services\ProcesoLecturaMqttService.cs" />
     <Compile Include="Infrastructure\Ubicaciones\ZonaRepository.cs" />

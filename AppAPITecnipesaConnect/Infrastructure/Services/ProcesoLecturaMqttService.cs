@@ -31,34 +31,31 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                 _logger.Information("Iniciando notificación MQTT para activación del proceso: {Folio}", procesoDto.ID_Lectura);
 
                 var lectores = ObtenerLectoresPorUbicacion(instalacion, almacen, zona);
-                
+
                 if (!lectores.Any())
                 {
-                    _logger.Warning("No se encontraron lectores para la ubicación - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                    _logger.Warning("No se encontraron lectores para la ubicación - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                         instalacion, almacen, zona);
                     return false;
                 }
 
-                var resultados = new System.Collections.Generic.List<bool>();
-                
-                foreach (var mac in lectores)
-                {
-                    var resultado = await PublicarMensajeLector(mac, procesoDto.ID_Lectura);
-                    resultados.Add(resultado);
-                }
-                
+                // Publicación paralela optimizada con Task.WhenAll
+                var tareas = lectores.Select(mac => PublicarMensajeLector(mac, procesoDto.ID_Lectura)).ToList();
+                var resultados = await Task.WhenAll(tareas);
+
                 var todosExitosos = resultados.All(r => r);
-                
+
                 if (todosExitosos)
                 {
-                    _logger.Information("Notificación MQTT completada exitosamente para el proceso: {Folio}", procesoDto.ID_Lectura);
+                    _logger.Information("Notificación MQTT completada exitosamente para el proceso: {Folio} ({Count} lectores)",
+                        procesoDto.ID_Lectura, resultados.Length);
                 }
                 else
                 {
-                    _logger.Warning("Algunas notificaciones MQTT fallaron para el proceso: {Folio}. Exitosas: {Exitosas}/{Total}", 
-                        procesoDto.ID_Lectura, resultados.Count(r => r), resultados.Count);
+                    _logger.Warning("Algunas notificaciones MQTT fallaron para el proceso: {Folio}. Exitosas: {Exitosas}/{Total}",
+                        procesoDto.ID_Lectura, resultados.Count(r => r), resultados.Length);
                 }
-                
+
                 return todosExitosos;
             }
             catch (Exception ex)
@@ -75,34 +72,31 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                 _logger.Information("Iniciando notificación MQTT para desactivación del proceso: {Folio}", folio);
 
                 var lectores = ObtenerLectoresPorUbicacion(instalacion, almacen, zona);
-                
+
                 if (!lectores.Any())
                 {
-                    _logger.Warning("No se encontraron lectores para la ubicación - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                    _logger.Warning("No se encontraron lectores para la ubicación - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                         instalacion, almacen, zona);
                     return false;
                 }
 
-                var resultados = new System.Collections.Generic.List<bool>();
-                
-                foreach (var mac in lectores)
-                {
-                    var resultado = await PublicarMensajeDesactivacion(mac, folio);
-                    resultados.Add(resultado);
-                }
-                
+                // Publicación paralela optimizada con Task.WhenAll
+                var tareas = lectores.Select(mac => PublicarMensajeDesactivacion(mac, folio)).ToList();
+                var resultados = await Task.WhenAll(tareas);
+
                 var todosExitosos = resultados.All(r => r);
-                
+
                 if (todosExitosos)
                 {
-                    _logger.Information("Notificación MQTT de desactivación completada exitosamente para el proceso: {Folio}", folio);
+                    _logger.Information("Notificación MQTT de desactivación completada exitosamente para el proceso: {Folio} ({Count} lectores)",
+                        folio, resultados.Length);
                 }
                 else
                 {
-                    _logger.Warning("Algunas notificaciones MQTT de desactivación fallaron para el proceso: {Folio}. Exitosas: {Exitosas}/{Total}", 
-                        folio, resultados.Count(r => r), resultados.Count);
+                    _logger.Warning("Algunas notificaciones MQTT de desactivación fallaron para el proceso: {Folio}. Exitosas: {Exitosas}/{Total}",
+                        folio, resultados.Count(r => r), resultados.Length);
                 }
-                
+
                 return todosExitosos;
             }
             catch (Exception ex)
@@ -196,34 +190,31 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                 _logger.Information("Iniciando notificación MQTT para actualización del proceso: {Folio}", proceso.FOL_Folio);
 
                 var lectores = ObtenerLectoresPorUbicacion(proceso.INS_Clave, proceso.ALM_Clave, proceso.ZON_Clave);
-                
+
                 if (!lectores.Any())
                 {
-                    _logger.Warning("No se encontraron lectores para la ubicación del proceso {Folio} - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                    _logger.Warning("No se encontraron lectores para la ubicación del proceso {Folio} - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                         proceso.FOL_Folio, proceso.INS_Clave, proceso.ALM_Clave, proceso.ZON_Clave);
                     return false;
                 }
 
-                var resultados = new System.Collections.Generic.List<bool>();
-                
-                foreach (var mac in lectores)
-                {
-                    var resultado = await PublicarMensajeLector(mac, proceso.FOL_Folio);
-                    resultados.Add(resultado);
-                }
-                
+                // Publicación paralela optimizada con Task.WhenAll
+                var tareas = lectores.Select(mac => PublicarMensajeLector(mac, proceso.FOL_Folio)).ToList();
+                var resultados = await Task.WhenAll(tareas);
+
                 var todosExitosos = resultados.All(r => r);
-                
+
                 if (todosExitosos)
                 {
-                    _logger.Information("Notificación MQTT de actualización completada exitosamente para el proceso: {Folio}", proceso.FOL_Folio);
+                    _logger.Information("Notificación MQTT de actualización completada exitosamente para el proceso: {Folio} ({Count} lectores)",
+                        proceso.FOL_Folio, resultados.Length);
                 }
                 else
                 {
-                    _logger.Warning("Algunas notificaciones MQTT de actualización fallaron para el proceso: {Folio}. Exitosas: {Exitosas}/{Total}", 
-                        proceso.FOL_Folio, resultados.Count(r => r), resultados.Count);
+                    _logger.Warning("Algunas notificaciones MQTT de actualización fallaron para el proceso: {Folio}. Exitosas: {Exitosas}/{Total}",
+                        proceso.FOL_Folio, resultados.Count(r => r), resultados.Length);
                 }
-                
+
                 return todosExitosos;
             }
             catch (Exception ex)
@@ -240,34 +231,31 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                 _logger.Information("Iniciando notificación MQTT para control de baliza del proceso: {Folio}", proceso.FOL_Folio);
 
                 var lectores = ObtenerLectoresPorUbicacion(proceso.INS_Clave, proceso.ALM_Clave, proceso.ZON_Clave);
-                
+
                 if (!lectores.Any())
                 {
-                    _logger.Warning("No se encontraron lectores para la ubicación del proceso {Folio} - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                    _logger.Warning("No se encontraron lectores para la ubicación del proceso {Folio} - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                         proceso.FOL_Folio, proceso.INS_Clave, proceso.ALM_Clave, proceso.ZON_Clave);
                     return false;
                 }
 
-                var resultados = new System.Collections.Generic.List<bool>();
-                
-                foreach (var mac in lectores)
-                {
-                    var resultado = await PublicarMensajeControlBaliza(mac, controlBaliza);
-                    resultados.Add(resultado);
-                }
-                
+                // Publicación paralela optimizada con Task.WhenAll
+                var tareas = lectores.Select(mac => PublicarMensajeControlBaliza(mac, controlBaliza)).ToList();
+                var resultados = await Task.WhenAll(tareas);
+
                 var todosExitosos = resultados.All(r => r);
-                
+
                 if (todosExitosos)
                 {
-                    _logger.Information("Notificación MQTT de control de baliza completada exitosamente para el proceso: {Folio}", proceso.FOL_Folio);
+                    _logger.Information("Notificación MQTT de control de baliza completada exitosamente para el proceso: {Folio} ({Count} lectores)",
+                        proceso.FOL_Folio, resultados.Length);
                 }
                 else
                 {
-                    _logger.Warning("Algunas notificaciones MQTT de control de baliza fallaron para el proceso: {Folio}. Exitosas: {Exitosas}/{Total}", 
-                        proceso.FOL_Folio, resultados.Count(r => r), resultados.Count);
+                    _logger.Warning("Algunas notificaciones MQTT de control de baliza fallaron para el proceso: {Folio}. Exitosas: {Exitosas}/{Total}",
+                        proceso.FOL_Folio, resultados.Count(r => r), resultados.Length);
                 }
-                
+
                 return todosExitosos;
             }
             catch (Exception ex)
