@@ -135,13 +135,13 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
 
             var procesosActivos = _searchService.GetActiveProcessesByLocation(ubicacion);
             _logger.Debug("Procesos activos encontrados para la ubicación: {@Ubicacion}, {@ProcesosActivos}", ubicacion, procesosActivos);
-            
+
             var otrosProcesosActivos = procesosActivos.Where(x => x.FOL_Folio != idLectura).ToList();
 
             if (otrosProcesosActivos.Any())
             {
                 var errorMsg = "Ya existe un proceso de lectura activo en esta ubicación";
-                _logger.Warning("No se puede activar el proceso {ID_Lectura} porque {Error}. Otros procesos activos: {@OtrosProcesosActivos}", 
+                _logger.Warning("No se puede activar el proceso {ID_Lectura} porque {Error}. Otros procesos activos: {@OtrosProcesosActivos}",
                     idLectura, errorMsg, otrosProcesosActivos);
                 return new ResultDto { Success = false, Message = errorMsg };
             }
@@ -167,12 +167,12 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
                 }
             }
 
-            _logger.Debug("Actualizando estatus del proceso de lectura. Estado anterior: {EstadoAnterior}, Nuevo estado: {NuevoEstado}", 
+            _logger.Debug("Actualizando estatus del proceso de lectura. Estado anterior: {EstadoAnterior}, Nuevo estado: {NuevoEstado}",
                 procesoLectura.FOL_Estatus, request.Dto.Estado_Lectura);
-            
+
             procesoLectura.FOL_Estatus = request.Dto.Estado_Lectura ?? 0;
             var resultado = _procesoLecturasRepository.Update(procesoLectura);
-            
+
             _logger.Debug("Resultado de actualización en repositorio: {Resultado}", resultado);
 
             if (!resultado)
@@ -220,13 +220,13 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
 
             if (!procesoLectura.FOL_ControlBaliza)
             {
-                _logger.Warning("No se pudo comprobar el estatus de la baliza de control para el ID: {ID_Lectura}. PermisoBaliza: {PermisoBaliza}, RequiereBaliza: {RequiereBaliza}", 
+                _logger.Warning("No se pudo comprobar el estatus de la baliza de control para el ID: {ID_Lectura}. PermisoBaliza: {PermisoBaliza}, RequiereBaliza: {RequiereBaliza}",
                     request.Dto.ID_Lectura, procesoLectura.FOL_ControlBaliza, requiereBaliza);
                 return new ResultDto { Success = false, Message = "No se cuenta con la baliza de control" };
             }
 
             var resultado = await _mqttService.NotificarControlBalizaAsync(controlBalizaDto, procesoLectura);
-            return resultado 
+            return resultado
                 ? new ResultDto { Success = true, Message = "Baliza actualizada correctamente" }
                 : new ResultDto { Success = false, Message = "Error al publicar el control de baliza" };
         }

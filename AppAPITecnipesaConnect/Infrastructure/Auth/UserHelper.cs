@@ -1,7 +1,7 @@
 using System;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Web.Http;
-using System.IdentityModel.Tokens.Jwt;
 
 namespace AppAPITecnipesaConnect.Infrastructure.Auth
 {
@@ -27,7 +27,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Auth
                     return null;
 
                 // Buscar el claim que contiene el ID del usuario
-                var userIdClaim = claimsPrincipal.FindFirst(ClaimTypes.NameIdentifier) ?? 
+                var userIdClaim = claimsPrincipal.FindFirst(ClaimTypes.NameIdentifier) ??
                                  claimsPrincipal.FindFirst(JwtRegisteredClaimNames.Sub) ??
                                  claimsPrincipal.FindFirst("sub");
 
@@ -57,7 +57,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Auth
                     return null;
 
                 // Buscar el claim que contiene el nombre del usuario
-                var userNameClaim = claimsPrincipal.FindFirst(ClaimTypes.Name) ?? 
+                var userNameClaim = claimsPrincipal.FindFirst(ClaimTypes.Name) ??
                                    claimsPrincipal.FindFirst(JwtRegisteredClaimNames.UniqueName) ??
                                    claimsPrincipal.FindFirst("unique_name");
 
@@ -87,7 +87,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Auth
                     return null;
 
                 // Buscar el claim que contiene el rol del usuario
-                var roleClaim = claimsPrincipal.FindFirst(ClaimTypes.Role) ?? 
+                var roleClaim = claimsPrincipal.FindFirst(ClaimTypes.Role) ??
                                claimsPrincipal.FindFirst("role");
 
                 return roleClaim?.Value;
@@ -99,4 +99,4 @@ namespace AppAPITecnipesaConnect.Infrastructure.Auth
             }
         }
     }
-} 
+}

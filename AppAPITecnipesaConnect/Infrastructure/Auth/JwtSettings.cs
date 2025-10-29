@@ -7,4 +7,4 @@ namespace AppAPITecnipesaConnect.Infrastructure.Auth
         public string Audience { get; set; }
         public int ExpirationMinutes { get; set; }
     }
-} 
+}

@@ -1,7 +1,6 @@
-using MediatR;
-using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
-using System.Collections.Generic;
 using AppAPITecnipesaConnect.Domain.Productos.DTOs;
+using MediatR;
+using System.Collections.Generic;
 
 namespace AppAPITecnipesaConnect.Application.Productos.Commands
 {
@@ -16,4 +15,4 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             UsuClave = usuClave;
         }
     }
-} 
+}

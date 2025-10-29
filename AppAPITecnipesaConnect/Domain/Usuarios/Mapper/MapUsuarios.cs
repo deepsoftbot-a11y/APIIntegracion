@@ -1,10 +1,7 @@
-﻿using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
-using AppAPITecnipesaConnect.Domain.Usuarios.Models;
+﻿using AppAPITecnipesaConnect.Domain.Usuarios.Models;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 
 namespace AppAPITecnipesaConnect.Domain.Usuarios.Mapper
 {

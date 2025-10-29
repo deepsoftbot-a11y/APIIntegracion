@@ -1,13 +1,14 @@
+using AppAPITecnipesaConnect.Domain.Productos.DTOs;
+using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
+using AppAPITecnipesaConnect.Domain.Productos.Mapper;
+using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using MediatR;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
-using Serilog;
-using AppAPITecnipesaConnect.Domain.Productos.DTOs;
-using AppAPITecnipesaConnect.Domain.Productos.Mapper;
-using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
 
 namespace AppAPITecnipesaConnect.Application.Productos.Queries
 {
@@ -29,15 +30,13 @@ namespace AppAPITecnipesaConnect.Application.Productos.Queries
             try
             {
                 _logger.Information("Obteniendo todos los productos");
-                
+
                 var productosClave = await _productoRepository.GetAllAsync();
 
-                //var productosClave = _productoRepository.GetAll();
-
-                if (productosClave == null)
+                if (productosClave == null || !productosClave.Any())
                 {
                     _logger.Warning("No se encontraron productos clave en la base de datos");
-                    throw new Exception("No se encontraron productos clave.");
+                    return Enumerable.Empty<ProductoDto>();
                 }
 
                 _logger.Debug("Obtenidos {Cantidad} productos clave de la base de datos", productosClave?.Count() ?? 0);
@@ -50,34 +49,15 @@ namespace AppAPITecnipesaConnect.Application.Productos.Queries
                 {
                     if (item.TOR_Clave != "NS")
                     {
-                        // Se obtiene el producto EPC
-                        var productosEPCList = item.RFID_ARTICULO_EPC.ToList();
-                        if (productosEPCList != null)
-                        {
-                            // Se mapean los productos EPC
-                            var productosEPCMapped = _mapProductos.CombinarListaConObjeto(productosEPCList, item);
-                            allProductos.AddRange(productosEPCMapped);
-                            productosEPC += productosEPCMapped.Count;
-
-
-
-                            _logger.Debug("Mapeados {Cantidad} productos EPC para el producto clave {ProductoClave}",
-                                productosEPCMapped.Count, item.ART_Clave);
-                        }
+                        // Se procesan productos EPC
+                        var cantidadEPC = ProcesarProductosEPC(item, allProductos);
+                        productosEPC += cantidadEPC;
                     }
                     else
                     {
-                        // Se obtiene el producto TID
-                        var productosTIDList = item.RFID_TID.ToList();
-                        if (productosTIDList != null)
-                        {
-                            // Se mapean los productos TID
-                            var productosTIDMapped = _mapProductos.CombinarListaConObjeto(productosTIDList, item);
-                            allProductos.AddRange(productosTIDMapped);
-                            productosTID += productosTIDMapped.Count;
-                            _logger.Debug("Mapeados {Cantidad} productos TID para el producto clave {ProductoClave}",
-                                productosTIDMapped.Count, item.ART_Clave);
-                        }
+                        // Se procesan productos TID
+                        var cantidadTID = ProcesarProductosTID(item, allProductos);
+                        productosTID += cantidadTID;
                     }
                 }
 
@@ -88,9 +68,61 @@ namespace AppAPITecnipesaConnect.Application.Productos.Queries
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Error al obtener los productos");
-                throw;
+                _logger.Error(ex, "Error al obtener y mapear los productos");
+                throw new Exception("Error al procesar los productos. Revise los logs para más detalles.", ex);
             }
         }
+
+        /// <summary>
+        /// Procesa productos EPC de manera segura
+        /// </summary>
+        private int ProcesarProductosEPC(RFID_ARTICULO item, List<ProductoDto> listaDestino)
+        {
+            if (item.RFID_ARTICULO_EPC == null || !item.RFID_ARTICULO_EPC.Any())
+            {
+                return 0;
+            }
+
+            var productosEPCList = item.RFID_ARTICULO_EPC.ToList();
+            var productosEPCMapped = _mapProductos.MapearListaEPC(productosEPCList);
+
+            if (productosEPCMapped == null || !productosEPCMapped.Any())
+            {
+                return 0;
+            }
+
+            listaDestino.AddRange(productosEPCMapped);
+
+            _logger.Debug("Mapeados {Cantidad} productos EPC para el producto clave {ProductoClave}",
+                productosEPCMapped.Count, item.ART_Clave);
+
+            return productosEPCMapped.Count;
+        }
+
+        /// <summary>
+        /// Procesa productos TID de manera segura
+        /// </summary>
+        private int ProcesarProductosTID(RFID_ARTICULO item, List<ProductoDto> listaDestino)
+        {
+            if (item.RFID_TID == null || !item.RFID_TID.Any())
+            {
+                return 0;
+            }
+
+            var productosTIDList = item.RFID_TID.ToList();
+            var productosTIDMapped = _mapProductos.MapearListaTID(productosTIDList);
+
+            if (productosTIDMapped == null || !productosTIDMapped.Any())
+            {
+                return 0;
+            }
+
+            listaDestino.AddRange(productosTIDMapped);
+
+            _logger.Debug("Mapeados {Cantidad} productos TID para el producto clave {ProductoClave}",
+                productosTIDMapped.Count, item.ART_Clave);
+
+            return productosTIDMapped.Count;
+        }
     }
-} 
+}

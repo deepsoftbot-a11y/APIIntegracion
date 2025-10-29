@@ -1,28 +1,28 @@
 ﻿using AppAPITecnipesaConnect.Domain.Lecturas.Models;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using Serilog;
 using System;
 using System.Collections.Generic;
-using Serilog;
-using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
 
 namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper
 {
     public class MapProcesoLectura
     {
         private readonly ILogger _logger = Log.ForContext<MapProcesoLectura>();
-        
+
         public List<ProcesosLecturas_mdl> CombinarLista(List<RFID_FOLIO_LECTURAS> lista)
         {
             try
             {
                 _logger.Information("Iniciando mapeo de {Cantidad} procesos de lectura a modelo", lista?.Count ?? 0);
-                
+
                 // Mapear lista
                 ExpressMapper.Mapper.Reset();
                 ExpressMapper.Mapper.Register<RFID_FOLIO_LECTURAS, ProcesosLecturas_mdl>();
-                
+
                 var resultado = ExpressMapper.Mapper.Map<List<RFID_FOLIO_LECTURAS>, List<ProcesosLecturas_mdl>>(lista);
-                
+
                 _logger.Information("Mapeo de procesos de lectura a modelo completado. Total mapeados: {Cantidad}", resultado?.Count ?? 0);
                 return resultado;
             }
@@ -32,19 +32,19 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper
                 throw new InvalidOperationException("Ocurrió un error al mapear los procesos de lectura a modelo.", ex);
             }
         }
-        
+
         public RFID_FOLIO_LECTURAS ProcesoLectura(ProcesosLecturas_mdl lectura)
         {
             try
             {
                 _logger.Information("Iniciando mapeo de proceso de lectura a entidad con Folio: {Folio}", lectura?.FOL_Folio ?? "N/A");
-                
+
                 ExpressMapper.Mapper.Reset();
                 ExpressMapper.Mapper.Register<ProcesosLecturas_mdl, RFID_FOLIO_LECTURAS>();
-                
+
                 // Mapear lista
                 var resultado = ExpressMapper.Mapper.Map<ProcesosLecturas_mdl, RFID_FOLIO_LECTURAS>(lectura);
-                
+
                 _logger.Information("Mapeo de proceso de lectura a entidad completado");
                 return resultado;
             }
@@ -77,7 +77,7 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper
                     .Member(dest => dest.FOL_FechaFin, src => DateTime.Now)
                     .Member(dest => dest.FOL_FechaInicio, src => DateTime.Now)
                     .Member(dest => dest.USU_Clave_Inicio, src => "Administrador")
-                    .Member(dest => dest.USU_Clave_Fin, src => "Administrador");    
+                    .Member(dest => dest.USU_Clave_Fin, src => "Administrador");
 
 
                 // Mapear lista

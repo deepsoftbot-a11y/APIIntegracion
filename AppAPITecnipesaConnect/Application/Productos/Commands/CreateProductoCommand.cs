@@ -1,5 +1,5 @@
-using MediatR;
 using AppAPITecnipesaConnect.Domain.Productos.DTOs;
+using MediatR;
 
 namespace AppAPITecnipesaConnect.Application.Productos.Commands
 {
@@ -14,4 +14,4 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             UsuClave = usuClave;
         }
     }
-} 
+}

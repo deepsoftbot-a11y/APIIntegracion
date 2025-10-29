@@ -47,7 +47,7 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
 
             // Primero intentar buscar por ID específico
             var procesoLectura = FindById(dto.ID_Lectura);
-            
+
             if (procesoLectura != null)
             {
                 _logger.Debug("Proceso encontrado por ID: {@ProcesoLectura}", procesoLectura);
@@ -72,7 +72,7 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
             }
 
             var proceso = _repository.ReadByidLectura(idLectura);
-            
+
             if (proceso != null)
             {
                 _logger.Debug("Proceso encontrado por ID: {ID_Lectura}", idLectura);
@@ -93,11 +93,11 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
         public List<RFID_FOLIO_LECTURAS> FindByLocation(Ubicaciones_mdl ubicacion)
         {
             _logger.Debug("Buscando procesos por ubicación: {@Ubicacion}", ubicacion);
-            
+
             var procesos = _repository.ReadByUbicacion(ubicacion);
-            
+
             _logger.Debug("Procesos encontrados en ubicación: {Cantidad}", procesos?.Count ?? 0);
-            
+
             return procesos ?? new List<RFID_FOLIO_LECTURAS>();
         }
 
@@ -109,11 +109,11 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
         public List<RFID_FOLIO_LECTURAS> GetActiveProcessesByLocation(Ubicaciones_mdl ubicacion)
         {
             _logger.Debug("Buscando procesos activos por ubicación: {@Ubicacion}", ubicacion);
-            
+
             var procesosActivos = _repository.ReadByUbicacionActivos(ubicacion);
-            
+
             _logger.Debug("Procesos activos encontrados: {Cantidad}", procesosActivos?.Count ?? 0);
-            
+
             return procesosActivos ?? new List<RFID_FOLIO_LECTURAS>();
         }
 
@@ -126,9 +126,9 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
         {
             var todosLosProcesos = FindByLocation(ubicacion);
             var procesosNoFinalizados = todosLosProcesos.Where(p => p.FOL_Estatus != ProcesoEstatus.Finalizado).ToList();
-            
+
             _logger.Debug("Procesos no finalizados encontrados: {Cantidad}", procesosNoFinalizados.Count);
-            
+
             return procesosNoFinalizados;
         }
 
@@ -166,7 +166,7 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
                         _logger.Warning("El proceso encontrado ya está finalizado: {ID_Lectura}", proceso.FOL_Folio);
                         return null;
                     }
-                    
+
                     // Actualizar el ID en el DTO para usar el proceso encontrado
                     dto.ID_Lectura = proceso.FOL_Folio;
                     _logger.Debug("Proceso encontrado por ubicación: {@Proceso}", proceso);
@@ -175,7 +175,7 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
                 default:
                     // Hay múltiples procesos, verificar si alguno no está finalizado
                     var procesosNoFinalizados = GetNonFinishedProcessesByLocation(ubicacion);
-                    
+
                     if (procesosNoFinalizados.Count == 1)
                     {
                         var procesoActivo = procesosNoFinalizados.First();
@@ -183,10 +183,10 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
                         _logger.Debug("Proceso activo encontrado por ubicación: {@Proceso}", procesoActivo);
                         return procesoActivo;
                     }
-                    
+
                     _logger.Warning("Existen múltiples procesos de lectura en la ubicación. Procesos no finalizados: {Cantidad}", procesosNoFinalizados.Count);
                     return null;
             }
         }
     }
-} 
+}

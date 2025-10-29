@@ -20,4 +20,4 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadoById
             return esperado != null ? EsperadoMapper.ToDto(esperado) : null;
         }
     }
-} 
+}

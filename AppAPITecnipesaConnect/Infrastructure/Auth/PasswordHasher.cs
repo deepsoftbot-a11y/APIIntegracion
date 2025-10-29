@@ -16,4 +16,4 @@ namespace AppAPITecnipesaConnect.Infrastructure.Auth
             }
         }
     }
-} 
+}

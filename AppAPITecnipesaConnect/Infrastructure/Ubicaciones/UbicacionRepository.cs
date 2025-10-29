@@ -41,4 +41,4 @@ namespace AppAPITecnipesaConnect.Infrastructure.Ubicaciones
             }
         }
     }
-} 
+}

@@ -1,5 +1,3 @@
-using System;
-
 namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs
 {
     public class ProcesoLecturaDto
@@ -16,4 +14,4 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs
         public string Almacen { get; set; }
         public string Zona { get; set; }
     }
-} 
+}

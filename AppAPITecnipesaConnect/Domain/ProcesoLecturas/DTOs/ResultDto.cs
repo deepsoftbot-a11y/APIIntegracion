@@ -9,4 +9,4 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs
         public List<string> Warnings { get; set; } = new List<string>();
         public string Message { get; set; }
     }
-} 
+}

@@ -1,11 +1,11 @@
-using MediatR;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
+using MediatR;
 using Serilog;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
 
 namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Queries
 {
@@ -39,7 +39,7 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Queries
                 }
 
                 var procesoLecturaDto = _mapProcesoLectura.ProcesoLecturaToDto(procesoLectura);
-                
+
                 _logger.Information("Proceso de lectura encontrado exitosamente");
                 return procesoLecturaDto;
             }
@@ -50,4 +50,4 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Queries
             }
         }
     }
-} 
+}

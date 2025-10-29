@@ -1,12 +1,12 @@
 ﻿using AppAPITecnipesaConnect.Domain.IRepository;
 using AppAPITecnipesaConnect.Domain.Lecturas.Mapper;
 using AppAPITecnipesaConnect.Domain.Lecturas.Models;
-using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
-using System;
-using System.Linq;
-using Serilog;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
+using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using Serilog;
+using System;
+using System.Linq;
 
 namespace AppAPITecnipesaConnect.Applicacion.UseCase
 {
@@ -39,7 +39,7 @@ namespace AppAPITecnipesaConnect.Applicacion.UseCase
 
                 // obtener el proceso de lectura
                 var procesoLectura = _procesolecturaRepository.ReadByidLectura(lecturas_Mdl.Proceso.FOL_Folio);
-                
+
                 // si no existe el proceso de lectura, se crea uno nuevo
                 if (procesoLectura == null)
                 {

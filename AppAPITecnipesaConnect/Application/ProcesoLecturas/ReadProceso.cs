@@ -1,10 +1,10 @@
 ﻿using AppAPITecnipesaConnect.Domain.Lecturas.Models;
-using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
-using System;
-using System.Collections.Generic;
-using Serilog;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
+using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
+using Serilog;
+using System;
+using System.Collections.Generic;
 
 namespace AppAPITecnipesaConnect.Applicacion.Lecturas
 {
@@ -13,7 +13,7 @@ namespace AppAPITecnipesaConnect.Applicacion.Lecturas
         private readonly IProcesoLecturasRepository _lecturaRepository;
         private readonly MapProcesoLectura _mapProcesoLectura;
         private readonly ILogger _logger = Log.ForContext<ReadProceso>();
-        
+
         public ReadProceso(IProcesoLecturasRepository lecturaRepository, MapProcesoLectura mapProcesoLectura)
         {
             _lecturaRepository = lecturaRepository;
@@ -24,10 +24,10 @@ namespace AppAPITecnipesaConnect.Applicacion.Lecturas
         {
             try
             {
-                _logger.Information("Buscando procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                _logger.Information("Buscando procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                     Instalacion, Almacen, Zona);
-                
-                var ubicacion = new Ubicaciones_mdl { Instalacion = Instalacion, Almacen = Almacen, Zona = Zona};
+
+                var ubicacion = new Ubicaciones_mdl { Instalacion = Instalacion, Almacen = Almacen, Zona = Zona };
                 var procesosLectura = _lecturaRepository.ReadByUbicacion(ubicacion);
 
                 if (procesosLectura == null || procesosLectura.Count == 0)
@@ -37,16 +37,16 @@ namespace AppAPITecnipesaConnect.Applicacion.Lecturas
                 }
 
                 _logger.Debug("Encontrados {Cantidad} procesos de lectura para la ubicación especificada", procesosLectura.Count);
-                
+
                 // Se mapean los procesos de lectura
                 var procesosLecturaMapped = _mapProcesoLectura.CombinarLista(procesosLectura);
-                
+
                 _logger.Information("Mapeo completado. Total procesos mapeados: {Cantidad}", procesosLecturaMapped?.Count ?? 0);
                 return procesosLecturaMapped;
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Error al obtener y mapear procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                _logger.Error(ex, "Error al obtener y mapear procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                     Instalacion, Almacen, Zona);
                 throw;
             }
@@ -56,10 +56,10 @@ namespace AppAPITecnipesaConnect.Applicacion.Lecturas
         {
             try
             {
-                _logger.Information("Buscando procesos de lectura activos para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                _logger.Information("Buscando procesos de lectura activos para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                     Instalacion, Almacen, Zona);
-                
-                var ubicacion = new Ubicaciones_mdl { Instalacion = Instalacion, Almacen = Almacen, Zona = Zona};
+
+                var ubicacion = new Ubicaciones_mdl { Instalacion = Instalacion, Almacen = Almacen, Zona = Zona };
                 var procesosLectura = _lecturaRepository.ReadByUbicacionActivos(ubicacion);
 
                 if (procesosLectura == null || procesosLectura.Count == 0)
@@ -76,16 +76,16 @@ namespace AppAPITecnipesaConnect.Applicacion.Lecturas
                 }
 
                 _logger.Debug("Encontrado proceso de lectura activo para la ubicación especificada");
-                
+
                 // Se mapean los procesos de lectura
                 var procesosLecturaMapped = _mapProcesoLectura.CombinarLista(procesosLectura);
-                
+
                 _logger.Information("Mapeo completado. Total procesos mapeados: {Cantidad}", procesosLecturaMapped?.Count ?? 0);
                 return procesosLecturaMapped;
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Error al obtener y mapear procesos de lectura activos para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                _logger.Error(ex, "Error al obtener y mapear procesos de lectura activos para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                     Instalacion, Almacen, Zona);
                 throw;
             }

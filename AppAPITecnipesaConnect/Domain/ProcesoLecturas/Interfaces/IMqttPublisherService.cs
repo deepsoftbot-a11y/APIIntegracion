@@ -6,4 +6,4 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces
     {
         Task<bool> PublishAsync<T>(string topic, T payload);
     }
-} 
+}

@@ -1,10 +1,10 @@
-using MediatR;
-using AppAPITecnipesaConnect.Domain.Productos.Mapper;
-using Serilog;
-using System.Threading.Tasks;
-using System.Threading;
-using System;
 using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
+using AppAPITecnipesaConnect.Domain.Productos.Mapper;
+using MediatR;
+using Serilog;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace AppAPITecnipesaConnect.Application.Productos.Commands
 {
@@ -26,16 +26,16 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             try
             {
                 _logger.Information("Iniciando creación de nuevo producto");
-                
+
                 var productoEntity = _mapProductos.MapToEntity(request.Producto, request.UsuClave);
                 var producto = await _productoRepository.AddAsync(productoEntity);
-                
+
                 if (producto != null)
                 {
                     _logger.Information("Producto creado exitosamente");
                     return true;
                 }
-                
+
                 _logger.Warning("No se pudo crear el producto");
                 return false;
             }
@@ -46,4 +46,4 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             }
         }
     }
-} 
+}

@@ -1,10 +1,8 @@
 ﻿using AppAPITecnipesaConnect.Domain.IRepository;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using Serilog;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using Serilog;
 
 namespace AppAPITecnipesaConnect.Infrastructure.Lecturas
 {
@@ -12,7 +10,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Lecturas
     {
         private readonly BD_TCEntities _dbContext;
         private readonly ILogger _logger = Log.ForContext<LecturasTagRepository>();
-        
+
         public LecturasTagRepository(BD_TCEntities dbContext)
         {
             _dbContext = dbContext;
@@ -28,10 +26,10 @@ namespace AppAPITecnipesaConnect.Infrastructure.Lecturas
             try
             {
                 _logger.Information("Iniciando creación de {Cantidad} lecturas de tags en la base de datos", entity?.Count ?? 0);
-                
+
                 _dbContext.RFID_LECTURAS.AddRange(entity);
                 _dbContext.SaveChanges();
-                
+
                 _logger.Information("Lecturas de tags creadas exitosamente en la base de datos");
                 return true;
             }

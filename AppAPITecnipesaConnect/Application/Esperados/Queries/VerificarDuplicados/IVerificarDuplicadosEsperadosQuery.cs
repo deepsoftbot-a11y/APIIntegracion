@@ -20,4 +20,4 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarDuplicad
         /// <returns>Una tarea que representa la operación asíncrona, con una lista de mensajes de verificación como resultado.</returns>
         Task<List<string>> ExecuteAsync(List<RFID_ESPERADO> esperados);
     }
-} 
+}

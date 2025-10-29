@@ -7,4 +7,4 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadoById
     {
         Task<EsperadoCreateDto> Execute(int id);
     }
-} 
+}

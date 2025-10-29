@@ -38,13 +38,13 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados
         public async Task<(bool success, List<string> errors)> Execute(List<EsperadoCreateDto> esperadosDto)
         {
             try
-            {               
+            {
                 // Convertir DTOs a entidades
                 var esperados = EsperadoMapper.ToEntityList(esperadosDto);
 
                 // Procesar esperados (crear nuevos o actualizar existentes)
                 var resultado = await ProcessEsperados(esperados);
-                
+
                 // Verificar si se procesaron todos los esperados
                 if (resultado == null || !resultado.Any())
                 {
@@ -111,7 +111,7 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados
                 var existentes = await _esperadosRepository.GetByFolioAsync(esperado.FOL_Folio);
                 var duplicado = existentes.FirstOrDefault(e =>
                     e.ESP_Producto == esperado.ESP_Producto &&
-                    e.ESP_NS == esperado.ESP_NS &&                        
+                    e.ESP_NS == esperado.ESP_NS &&
                     e.ESP_IDE == esperado.ESP_IDE &&
                     e.ESP_LO == esperado.ESP_LO &&
                     e.ESP_FC == esperado.ESP_FC &&
@@ -139,4 +139,4 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados
             return resultado;
         }
     }
-} 
+}

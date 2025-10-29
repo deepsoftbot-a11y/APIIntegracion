@@ -1,5 +1,5 @@
-using MediatR;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
+using MediatR;
 
 namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
 {
@@ -12,4 +12,4 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
             Dto = dto;
         }
     }
-} 
+}

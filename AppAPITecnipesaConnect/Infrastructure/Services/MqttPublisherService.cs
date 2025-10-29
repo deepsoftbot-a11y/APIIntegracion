@@ -1,9 +1,9 @@
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
-using System.Text.Json;
 using Serilog;
-using System.Threading.Tasks;
 using System;
+using System.Text.Json;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace AppAPITecnipesaConnect.Infrastructure.Services
 {

@@ -22,11 +22,11 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
                 {
                     if (string.IsNullOrWhiteSpace(identificador))
                         return true; // La validación de NotEmpty se encargará del error
-                    
+
                     // Verificar que el identificador no exista en ninguna de las tablas
                     bool existeEnEPC = await _productoRepository.ExisteIdentificadorEnEPC(identificador);
                     bool existeEnTID = await _productoRepository.ExisteIdentificadorEnTID(identificador);
-                    
+
                     return !existeEnEPC && !existeEnTID;
                 }).WithMessage("El identificador ya existe en la base de datos");
 
@@ -139,4 +139,4 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
                 .MaximumLength(100).WithMessage("El Dato 2 no puede exceder los 100 caracteres");
         }
     }
-} 
+}

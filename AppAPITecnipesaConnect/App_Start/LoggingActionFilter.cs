@@ -1,8 +1,7 @@
-using System;
+using Serilog;
 using System.Diagnostics;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
-using Serilog;
 
 namespace AppAPITecnipesaConnect.App_Start
 {
@@ -71,4 +70,4 @@ namespace AppAPITecnipesaConnect.App_Start
             return "Unknown";
         }
     }
-} 
+}

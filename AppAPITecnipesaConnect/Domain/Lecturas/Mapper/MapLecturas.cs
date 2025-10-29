@@ -1,23 +1,21 @@
 ﻿using AppAPITecnipesaConnect.Domain.Lecturas.Models;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using Serilog;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using Serilog;
 
 namespace AppAPITecnipesaConnect.Domain.Lecturas.Mapper
 {
     public class MapLecturas
     {
         private readonly ILogger _logger = Log.ForContext<MapLecturas>();
-        
+
         public List<RFID_LECTURAS_AG> Catalogo(List<LecturasCatalogo_mdl> lecturasCatalogo)
         {
             try
             {
                 _logger.Information("Iniciando mapeo de {Cantidad} lecturas de catálogo", lecturasCatalogo?.Count ?? 0);
-                
+
                 var lecturas = new List<RFID_LECTURAS_AG>();
 
                 foreach (var item in lecturasCatalogo)
@@ -50,7 +48,7 @@ namespace AppAPITecnipesaConnect.Domain.Lecturas.Mapper
                     };
                     lecturas.Add(lectura);
                 }
-                
+
                 _logger.Information("Mapeo de lecturas de catálogo completado. Total mapeadas: {Cantidad}", lecturas.Count);
                 return lecturas;
             }
@@ -66,7 +64,7 @@ namespace AppAPITecnipesaConnect.Domain.Lecturas.Mapper
             try
             {
                 _logger.Information("Iniciando mapeo de {Cantidad} lecturas de tags", lecturas?.Count ?? 0);
-                
+
                 ExpressMapper.Mapper.Reset();
                 ExpressMapper.Mapper.Register<LecturasTag_mdl, RFID_LECTURAS>()
                     .Member(x => x.LEC_Folio, y => y.idlectura)
@@ -77,9 +75,9 @@ namespace AppAPITecnipesaConnect.Domain.Lecturas.Mapper
                     .Member(x => x.LEC_FechaFin, y => DateTime.Parse(y.timestamp))
                     .Member(x => x.LEC_Mac, y => y.macaddress)
                     .Member(x => x.LEC_Puerto, y => y.port);
-                
+
                 var resultado = ExpressMapper.Mapper.Map<List<LecturasTag_mdl>, List<RFID_LECTURAS>>(lecturas);
-                
+
                 _logger.Information("Mapeo de lecturas de tags completado. Total mapeadas: {Cantidad}", resultado?.Count ?? 0);
                 return resultado;
             }

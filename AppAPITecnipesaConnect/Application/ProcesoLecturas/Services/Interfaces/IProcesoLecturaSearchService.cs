@@ -16,28 +16,28 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services.Interfaces
         /// <param name="dto">DTO con los criterios de búsqueda</param>
         /// <returns>El proceso encontrado o null si no existe</returns>
         RFID_FOLIO_LECTURAS FindByCriteria(UpdateProcesoLecturaEstatusDto dto);
-        
+
         /// <summary>
         /// Busca un proceso específico por ID
         /// </summary>
         /// <param name="idLectura">ID del proceso a buscar</param>
         /// <returns>El proceso encontrado o null si no existe</returns>
         RFID_FOLIO_LECTURAS FindById(string idLectura);
-        
+
         /// <summary>
         /// Busca procesos por ubicación
         /// </summary>
         /// <param name="ubicacion">Ubicación donde buscar</param>
         /// <returns>Lista de procesos en la ubicación</returns>
         List<RFID_FOLIO_LECTURAS> FindByLocation(Ubicaciones_mdl ubicacion);
-        
+
         /// <summary>
         /// Obtiene todos los procesos activos en una ubicación específica
         /// </summary>
         /// <param name="ubicacion">Ubicación donde buscar</param>
         /// <returns>Lista de procesos activos</returns>
         List<RFID_FOLIO_LECTURAS> GetActiveProcessesByLocation(Ubicaciones_mdl ubicacion);
-        
+
         /// <summary>
         /// Busca procesos que no estén finalizados en una ubicación
         /// </summary>
@@ -45,4 +45,4 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services.Interfaces
         /// <returns>Lista de procesos no finalizados</returns>
         List<RFID_FOLIO_LECTURAS> GetNonFinishedProcessesByLocation(Ubicaciones_mdl ubicacion);
     }
-} 
+}

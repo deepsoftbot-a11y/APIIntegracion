@@ -333,7 +333,6 @@
     <Compile Include="App_Start\SwaggerConfig.cs" />
     <Compile Include="Controllers\EsperadosController.cs" />
     <Compile Include="Controllers\LecturaController.cs" />
-    <Compile Include="Controllers\MqttHealthController.cs" />
     <Compile Include="Controllers\ProcesoLecturaController.cs" />
     <Compile Include="Controllers\UbicacionController.cs" />
     <Compile Include="Controllers\UsuarioController.cs" />
@@ -341,6 +340,7 @@
     <Compile Include="Domain\Esperados\Interfaces\IEsperadosRepository.cs" />
     <Compile Include="Domain\Esperados\Mappers\EsperadoMapper.cs" />
     <Compile Include="Domain\Esperados\Validators\EsperadoValidator.cs" />
+    <Compile Include="Domain\Lecturas\Services\CalcularFaltantes.cs" />
     <Compile Include="Domain\Mapa\Interfaces\IMapaRepository.cs" />
     <Compile Include="Domain\ProcesoLecturas\DTOs\ControlBalizaDto.cs" />
     <Compile Include="Domain\ProcesoLecturas\DTOs\ProcesoLecturaPorIdUbicacionDto.cs" />

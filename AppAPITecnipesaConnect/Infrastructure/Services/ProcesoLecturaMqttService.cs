@@ -116,14 +116,14 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                     .Distinct()
                     .ToList();
 
-                _logger.Debug("Obtenidas {Count} direcciones MAC para ubicación - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                _logger.Debug("Obtenidas {Count} direcciones MAC para ubicación - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                     macAddresses.Count, instalacion, almacen, zona);
 
                 return macAddresses;
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Error al obtener lectores para ubicación - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                _logger.Error(ex, "Error al obtener lectores para ubicación - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                     instalacion, almacen, zona);
                 return new System.Collections.Generic.List<string>();
             }
@@ -286,4 +286,4 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
             }
         }
     }
-} 
+}

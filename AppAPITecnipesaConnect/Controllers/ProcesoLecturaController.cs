@@ -4,14 +4,11 @@ using AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Queries;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Validators;
-using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
 using AppAPITecnipesaConnect.Infrastructure.Auth;
 using MediatR;
 using Serilog;
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Security.Policy;
 using System.Threading.Tasks;
 using System.Web.Http;
 
@@ -88,17 +85,17 @@ namespace AppAPITecnipesaConnect.Controllers
         {
             try
             {
-                _logger.Information("Obteniendo procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                _logger.Information("Obteniendo procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                     Instalacion, Almacen, Zona);
 
                 var procesosLectura = _getProceso.AllProcesosByUbicacion(Instalacion, Almacen, Zona);
-                
+
                 _logger.Information("Se encontraron {Cantidad} procesos de lectura", procesosLectura?.Count ?? 0);
                 return Ok(procesosLectura);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Error al obtener procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}", 
+                _logger.Error(ex, "Error al obtener procesos de lectura para Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
                     Instalacion, Almacen, Zona);
                 return BadRequest(ex.Message);
             }
@@ -156,10 +153,10 @@ namespace AppAPITecnipesaConnect.Controllers
             try
             {
                 _logger.Information("Obteniendo faltantes para lectura ID: {IdLectura}", idLectura);
-                
+
                 var faltantes = _getFaltantes.AllFaltantes(idLectura);
-                
-                _logger.Information("Se encontraron {Cantidad} faltantes para la lectura {IdLectura}", 
+
+                _logger.Information("Se encontraron {Cantidad} faltantes para la lectura {IdLectura}",
                     faltantes?.Count ?? 0, idLectura);
                 return Ok(faltantes);
             }
@@ -190,7 +187,7 @@ namespace AppAPITecnipesaConnect.Controllers
                 // Validar el DTO en el controlador (consistente con otros controladores)
                 var validator = new ProcesoLecturaCreateDtoValidator();
                 var validationResult = await validator.ValidateAsync(dto);
-                
+
                 if (!validationResult.IsValid)
                 {
                     var errors = string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage));
@@ -229,7 +226,7 @@ namespace AppAPITecnipesaConnect.Controllers
                 // Validar el DTO en el controlador (consistente con otros controladores)
                 var validator = new UpdateProcesoLecturaEstatusDtoValidator();
                 var validationResult = await validator.ValidateAsync(dto);
-                
+
                 if (!validationResult.IsValid)
                 {
                     var errors = string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage));
@@ -237,7 +234,7 @@ namespace AppAPITecnipesaConnect.Controllers
                     return BadRequest(errors);
                 }
 
-                var command = new UpdateProcesoLecturaEstatusCommand(dto);                
+                var command = new UpdateProcesoLecturaEstatusCommand(dto);
                 var result = await _mediator.Send(command);
 
                 if (!result.Success)

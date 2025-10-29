@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace AppAPITecnipesaConnect.Domain.Productos.Validators
 {
-    public class AgregarOrdenaminetoValidator: AbstractValidator<AgregarOrdenamientoDto>
+    public class AgregarOrdenaminetoValidator : AbstractValidator<AgregarOrdenamientoDto>
     {
         private readonly IProductoRepository _productoRepository;
         private string _cachedTipoOrdenamiento;
@@ -23,7 +23,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
                 {
                     if (string.IsNullOrWhiteSpace(clave))
                         return true; // La validación de NotEmpty se encargará del error
-                    
+
                     return await _productoRepository.ExisteClaveProductoAsync(clave);
                 }).WithMessage("La clave del producto no existe en la base de datos");
 
@@ -34,11 +34,11 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
                 {
                     if (string.IsNullOrWhiteSpace(identificador))
                         return true; // La validación de NotEmpty se encargará del error
-                    
+
                     // Verificar que el identificador no exista en ninguna de las tablas
                     bool existeEnEPC = await _productoRepository.ExisteIdentificadorEnEPC(identificador);
                     bool existeEnTID = await _productoRepository.ExisteIdentificadorEnTID(identificador);
-                    
+
                     return !existeEnEPC && !existeEnTID;
                 }).WithMessage("El identificador ya existe en la base de datos");
 
@@ -89,7 +89,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             // Tipo LO: Solo Lote requerido, Caducidad y Numero_Serie vacíos
             RuleFor(x => x.Lote)
                 .NotEmpty().WithMessage("El lote es requerido para el tipo de ordenamiento LO")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "LO";
@@ -98,7 +98,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Caducidad)
                 .Must(caducidad => string.IsNullOrWhiteSpace(caducidad))
                 .WithMessage("La fecha de caducidad debe estar vacía para el tipo de ordenamiento LO")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "LO";
@@ -107,7 +107,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Numero_Serie)
                 .Must(numeroSerie => string.IsNullOrWhiteSpace(numeroSerie))
                 .WithMessage("El número de serie debe estar vacío para el tipo de ordenamiento LO")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "LO";
@@ -116,7 +116,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             // Tipo MX: Lote y Caducidad requeridos, Numero_Serie vacío
             RuleFor(x => x.Lote)
                 .NotEmpty().WithMessage("El lote es requerido para el tipo de ordenamiento MX")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "MX";
@@ -124,7 +124,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
 
             RuleFor(x => x.Caducidad)
                 .NotEmpty().WithMessage("La fecha de caducidad es requerida para el tipo de ordenamiento MX")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "MX";
@@ -133,7 +133,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Numero_Serie)
                 .Must(numeroSerie => string.IsNullOrWhiteSpace(numeroSerie))
                 .WithMessage("El número de serie debe estar vacío para el tipo de ordenamiento MX")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "MX";
@@ -142,7 +142,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             // Tipo FC: Lote y Caducidad requeridos, Numero_Serie vacío
             RuleFor(x => x.Lote)
                 .NotEmpty().WithMessage("El lote es requerido para el tipo de ordenamiento FC")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "FC";
@@ -150,7 +150,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
 
             RuleFor(x => x.Caducidad)
                 .NotEmpty().WithMessage("La fecha de caducidad es requerida para el tipo de ordenamiento FC")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "FC";
@@ -159,7 +159,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Numero_Serie)
                 .Must(numeroSerie => string.IsNullOrWhiteSpace(numeroSerie))
                 .WithMessage("El número de serie debe estar vacío para el tipo de ordenamiento FC")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "FC";
@@ -169,7 +169,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Lote)
                 .Must(lote => string.IsNullOrWhiteSpace(lote))
                 .WithMessage("El lote debe estar vacío para el tipo de ordenamiento NA")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "NA";
@@ -178,7 +178,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Caducidad)
                 .Must(caducidad => string.IsNullOrWhiteSpace(caducidad))
                 .WithMessage("La fecha de caducidad debe estar vacía para el tipo de ordenamiento NA")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "NA";
@@ -187,7 +187,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Numero_Serie)
                 .Must(numeroSerie => string.IsNullOrWhiteSpace(numeroSerie))
                 .WithMessage("El número de serie debe estar vacío para el tipo de ordenamiento NA")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "NA";
@@ -197,7 +197,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Lote)
                 .Must(lote => string.IsNullOrWhiteSpace(lote))
                 .WithMessage("El lote debe estar vacío para el tipo de ordenamiento NS")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "NS";
@@ -206,7 +206,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Caducidad)
                 .Must(caducidad => string.IsNullOrWhiteSpace(caducidad))
                 .WithMessage("La fecha de caducidad debe estar vacía para el tipo de ordenamiento NS")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "NS";
@@ -214,7 +214,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
 
             RuleFor(x => x.Numero_Serie)
                 .NotEmpty().WithMessage("El número de serie es requerido para el tipo de ordenamiento NS")
-                .WhenAsync(async (dto, cancellation) => 
+                .WhenAsync(async (dto, cancellation) =>
                 {
                     var tipoOrdenamiento = await GetTipoOrdenamientoAsync(dto.Clave);
                     return tipoOrdenamiento == "NS";

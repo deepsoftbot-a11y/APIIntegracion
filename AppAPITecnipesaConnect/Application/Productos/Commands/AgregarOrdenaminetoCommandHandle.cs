@@ -1,14 +1,11 @@
 ﻿using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
-using AppAPITecnipesaConnect.Infrastructure.Repositories;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
 using MediatR;
 using Serilog;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Web;
 
 namespace AppAPITecnipesaConnect.Application.Productos.Commands
 {
@@ -17,7 +14,7 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
         private readonly ILogger _logger;
         private readonly IProductoRepository _productoRepository;
 
-       
+
         public AgregarOrdenaminetoCommandHandle(IProductoRepository productoRepository)
         {
             _productoRepository = productoRepository;

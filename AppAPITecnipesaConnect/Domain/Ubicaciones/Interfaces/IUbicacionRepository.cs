@@ -6,4 +6,4 @@ namespace AppAPITecnipesaConnect.Domain.Ubicaciones.Interfaces
     {
         bool ExisteUbicacion(Ubicaciones_mdl ubicacion);
     }
-} 
+}

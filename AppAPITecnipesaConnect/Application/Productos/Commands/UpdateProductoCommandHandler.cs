@@ -1,10 +1,10 @@
-using MediatR;
-using AppAPITecnipesaConnect.Domain.Productos.Mapper;
-using Serilog;
-using System.Threading.Tasks;
-using System.Threading;
-using System;
 using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
+using AppAPITecnipesaConnect.Domain.Productos.Mapper;
+using MediatR;
+using Serilog;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace AppAPITecnipesaConnect.Application.Productos.Commands
 {
@@ -26,7 +26,7 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             try
             {
                 _logger.Information("Iniciando actualización del producto con clave {Clave}", request.Producto.Clave);
-                
+
                 // Obtener la entidad existente
                 var productoExistente = await _productoRepository.GetByClaveAsync(request.Producto.Clave);
                 if (productoExistente == null)
@@ -34,15 +34,15 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
                     _logger.Warning("Producto con clave {Clave} no encontrado", request.Producto.Clave);
                     return false;
                 }
-                
+
                 // Mapear los datos de actualización a la entidad existente
                 _mapProductos.MapToExistingEntity(productoExistente, request.Producto);
-                
+
                 // Actualizar el usuario que realizó la modificación
                 productoExistente.USU_Clave = request.UsuClave;
-                
+
                 await _productoRepository.UpdateAsync(productoExistente);
-                
+
                 _logger.Information("Producto actualizado exitosamente");
                 return true;
             }
@@ -53,4 +53,4 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             }
         }
     }
-} 
+}

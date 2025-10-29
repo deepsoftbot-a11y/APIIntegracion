@@ -2,7 +2,6 @@ using AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadoById;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadosByFolio;
 using AppAPITecnipesaConnect.Domain.Esperados.DTOs;
-using AppAPITecnipesaConnect.Domain.Esperados.Validators;
 using AppAPITecnipesaConnect.Infrastructure.Auth;
 using FluentValidation;
 using Serilog;
@@ -74,7 +73,7 @@ namespace AppAPITecnipesaConnect.Controllers
                 }
 
                 var (success, errors) = await _createEsperadosCommand.Execute(esperados);
-                
+
                 if (!success)
                 {
                     _logger.Warning("Error al crear esperados: {Errores}", string.Join(", ", errors));
@@ -99,7 +98,7 @@ namespace AppAPITecnipesaConnect.Controllers
         private async Task<List<string>> ValidateEsperados(List<EsperadoCreateDto> esperados)
         {
             var validationErrors = new List<string>();
-            
+
             foreach (var esperado in esperados)
             {
                 var validationResult = await _validator.ValidateAsync(esperado);
@@ -200,4 +199,4 @@ namespace AppAPITecnipesaConnect.Controllers
             }
         }
     }
-} 
+}

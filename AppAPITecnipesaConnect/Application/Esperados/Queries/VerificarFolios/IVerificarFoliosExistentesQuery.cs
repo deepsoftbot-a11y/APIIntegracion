@@ -7,4 +7,4 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarFolios
     {
         List<string> Execute(List<RFID_ESPERADO> esperados);
     }
-} 
+}

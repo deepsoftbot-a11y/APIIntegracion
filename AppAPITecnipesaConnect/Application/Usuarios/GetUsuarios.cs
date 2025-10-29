@@ -2,11 +2,9 @@
 using AppAPITecnipesaConnect.Domain.Usuarios.Mapper;
 using AppAPITecnipesaConnect.Domain.Usuarios.Models;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using Serilog;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using Serilog;
 
 namespace AppAPITecnipesaConnect.Applicacion.Usuarios
 {
@@ -15,7 +13,7 @@ namespace AppAPITecnipesaConnect.Applicacion.Usuarios
         private readonly ITRepository<SEG_USUARIOS> _usuarioRepository;
         private readonly MapUsuarios _mapUsuarios;
         private readonly ILogger _logger = Log.ForContext<GetUsuarios>();
-        
+
         public GetUsuarios(ITRepository<SEG_USUARIOS> usuarioRepository, MapUsuarios mapUsuarios)
         {
             _usuarioRepository = usuarioRepository;
@@ -27,7 +25,7 @@ namespace AppAPITecnipesaConnect.Applicacion.Usuarios
             try
             {
                 _logger.Information("Iniciando obtención de todos los usuarios desde la base de datos");
-                
+
                 var usuarios = _usuarioRepository.GetAll();
 
                 if (usuarios == null)
@@ -37,10 +35,10 @@ namespace AppAPITecnipesaConnect.Applicacion.Usuarios
                 }
 
                 _logger.Debug("Obtenidos {Cantidad} usuarios de la base de datos", usuarios?.Count ?? 0);
-                
+
                 // Se mapean los usuarios
                 var allUsuarios = _mapUsuarios.CombinarLista(usuarios);
-                
+
                 _logger.Information("Mapeo completado. Total usuarios mapeados: {Cantidad}", allUsuarios?.Count ?? 0);
                 return allUsuarios;
             }

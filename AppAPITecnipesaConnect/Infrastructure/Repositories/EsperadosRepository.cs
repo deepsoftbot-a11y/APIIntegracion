@@ -1,11 +1,11 @@
 using AppAPITecnipesaConnect.Domain.Esperados.Interfaces;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
-using Serilog;
 
 namespace AppAPITecnipesaConnect.Infrastructure.Repositories
 {
@@ -96,12 +96,12 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 try
                 {
                     _logger.Information("Iniciando creación de {Cantidad} esperados", esperados.Count);
-                    
+
                     _dbContext.RFID_ESPERADO.AddRange(esperados);
                     await _dbContext.SaveChangesAsync();
-                    
+
                     transaction.Commit();
-                    
+
                     _logger.Information("Esperados creados exitosamente");
                     return esperados;
                 }
@@ -171,4 +171,4 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             }
         }
     }
-} 
+}

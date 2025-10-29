@@ -1,9 +1,9 @@
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
 using MediatR;
 using Serilog;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace AppAPITecnipesaConnect.Application.Productos.Commands
 {
@@ -34,4 +34,4 @@ namespace AppAPITecnipesaConnect.Application.Productos.Commands
             }
         }
     }
-} 
+}

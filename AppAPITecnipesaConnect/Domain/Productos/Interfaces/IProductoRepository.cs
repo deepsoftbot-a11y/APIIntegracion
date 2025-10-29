@@ -31,4 +31,4 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Interfaces
         Task<string> ObtenerTipoOrdenamientoPorClaveAsync(string clave);
         Task<RFID_ARTICULO> GetByClaveAsync(string clave);
     }
-} 
+}

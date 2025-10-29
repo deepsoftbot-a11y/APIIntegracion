@@ -1,11 +1,11 @@
-﻿using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
+﻿using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
+using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
+using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Serilog;
-using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
-using AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs;
 
 namespace AppAPITecnipesaConnect.Infrastructure.Lecturas
 {
@@ -202,7 +202,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Lecturas
             {
                 var result = ReadByidLectura(ID_Lectura);
 
-                if (result == null) 
+                if (result == null)
                 {
                     // Si no encuentra por ID, intenta por ubicación si está completa               
                     resultDto = new ResultDto
@@ -215,7 +215,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Lecturas
                     return null;
                 }
 
-                if (result.FOL_Estatus == 3) 
+                if (result.FOL_Estatus == 3)
                 {
                     resultDto = new ResultDto
                     {

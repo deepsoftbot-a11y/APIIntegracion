@@ -1,5 +1,3 @@
-using System;
-
 namespace AppAPITecnipesaConnect.Domain.Productos.Entities
 {
     public class Producto
@@ -19,4 +17,4 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Entities
         public string TID_Dato1 { get; set; }
         public string TID_Dato2 { get; set; }
     }
-} 
+}

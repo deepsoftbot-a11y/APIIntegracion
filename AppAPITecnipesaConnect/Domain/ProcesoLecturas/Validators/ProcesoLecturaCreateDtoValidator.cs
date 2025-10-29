@@ -46,4 +46,4 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Validators
             return base.PreValidate(context, result);
         }
     }
-} 
+}

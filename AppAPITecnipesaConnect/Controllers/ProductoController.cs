@@ -1,17 +1,16 @@
-﻿using System;
-using System.Threading.Tasks;
-using System.Web.Http;
+﻿using AppAPITecnipesaConnect.Application.Productos.Commands;
 using AppAPITecnipesaConnect.Application.Productos.Queries;
-using AppAPITecnipesaConnect.Application.Productos.Commands;
+using AppAPITecnipesaConnect.Domain.Productos.DTOs;
+using AppAPITecnipesaConnect.Infrastructure.Auth;
+using FluentValidation;
 using MediatR;
 using Serilog;
-using System.Linq;
-using AppAPITecnipesaConnect.Domain.Productos.DTOs;
+using System;
 using System.Collections.Generic;
-using FluentValidation;
+using System.Linq;
 using System.Net;
-using AppAPITecnipesaConnect.Infrastructure.Auth;
-using AppAPITecnipesaConnect.Domain.Productos.Validators;
+using System.Threading.Tasks;
+using System.Web.Http;
 
 namespace AppAPITecnipesaConnect.Controllers
 {
@@ -198,7 +197,7 @@ namespace AppAPITecnipesaConnect.Controllers
             try
             {
                 _logger.Information("Iniciando creación de {Cantidad} productos", productos?.Count ?? 0);
-                
+
                 // Validar cada producto
                 var errores = new List<string>();
                 foreach (var producto in productos)
@@ -223,10 +222,10 @@ namespace AppAPITecnipesaConnect.Controllers
                     _logger.Warning("No se pudo obtener el usuario del token JWT");
                     return BadRequest("No se pudo identificar al usuario");
                 }
-                
+
                 var command = new CreateProductosBulkCommand(productos, usuClave);
                 var result = await _mediator.Send(command);
-                
+
                 if (result)
                 {
                     _logger.Information("Productos creados exitosamente por el usuario: {Usuario}", usuClave);
@@ -284,7 +283,7 @@ namespace AppAPITecnipesaConnect.Controllers
                     _logger.Information("Producto actualizado exitosamente por el usuario: {Usuario}", usuClave);
                     return Ok(new { Message = "Producto actualizado exitosamente" });
                 }
-                
+
                 _logger.Warning("No se pudo actualizar el producto con clave: {Clave}", producto?.Clave);
                 return NotFound();
             }

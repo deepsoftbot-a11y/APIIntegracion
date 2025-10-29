@@ -1,5 +1,4 @@
 using AppAPITecnipesaConnect.Domain.Esperados.DTOs;
-using AppAPITecnipesaConnect.Domain.Productos.DTOs;
 using AppAPITecnipesaConnect.Domain.Productos.Interfaces;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
 using Serilog;
@@ -7,11 +6,8 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
-using System.Data.SqlClient;
 using System.Linq;
-using System.Runtime.Remoting.Contexts;
 using System.Threading.Tasks;
-using System.Web.Configuration;
 
 namespace AppAPITecnipesaConnect.Infrastructure.Repositories
 {
@@ -31,11 +27,15 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Information("Iniciando obtención de todos los productos desde la base de datos");
-                
-                var productos = await _context.RFID_ARTICULO.ToListAsync();
-                
-                _logger.Information("Obtenidos {Cantidad} productos de la base de datos", productos?.Count() ?? 0);
-                
+
+                // Eager Loading: Cargar las relaciones RFID_ARTICULO_EPC y RFID_TID
+                var productos = await _context.RFID_ARTICULO
+                    .Include(x => x.RFID_ARTICULO_EPC)
+                    .Include(x => x.RFID_TID)
+                    .ToListAsync();
+
+                _logger.Information("Obtenidos {Cantidad} productos de la base de datos con sus relaciones", productos?.Count() ?? 0);
+
                 return productos;
             }
             catch (Exception ex)
@@ -44,7 +44,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 throw new Exception("Error al obtener los productos por clave: " + ex.Message);
             }
         }
-        
+
         /// <summary>
         /// Busca información de un producto en base a los parámetros proporcionados en el DTO.
         /// 
@@ -64,7 +64,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
         {
             try
             {
-                _logger.Information("Iniciando búsqueda de producto por parámetros. Producto: {Producto}, Identificador: {Identificador}, NS: {NS}, Lote: {Lote}, CAD: {CAD}", 
+                _logger.Information("Iniciando búsqueda de producto por parámetros. Producto: {Producto}, Identificador: {Identificador}, NS: {NS}, Lote: {Lote}, CAD: {CAD}",
                     dto?.Producto, dto?.Identificador, dto?.NS, dto?.Lote, dto?.CAD);
 
                 // Validar que Clave sea obligatorio
@@ -109,7 +109,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 .Where(a =>
                 //Se modificaron los where 
                     (dto.Producto == null || dto.Producto == "" || a.ART_Clave.Contains(dto.Producto)) &&
-                    (dto.Identificador == null || dto.Identificador =="" || a.EPC_EPC.Contains(dto.Identificador)) &&
+                    (dto.Identificador == null || dto.Identificador == "" || a.EPC_EPC.Contains(dto.Identificador)) &&
                     (dto.Lote == null || dto.Lote == "" || a.EPC_LOTE.Contains(dto.Lote)) &&
                     (dto.Dato1 == null || dto.Dato1 == "" || a.EPC_Dato1.Contains(dto.Dato1)) &&
                     (dto.Dato2 == null || dto.Dato2 == "" || a.EPC_Dato2.Contains(dto.Dato2))
@@ -139,10 +139,10 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                         Dato2 = a.EPC_Dato2
                     })
                     .FirstOrDefault();
-                
+
                 if (epcResult != null)
                 {
-                    _logger.Information("Producto encontrado en tabla RFID_ARTICULO_EPC. Identificador: {Identificador}, Producto: {Producto}", 
+                    _logger.Information("Producto encontrado en tabla RFID_ARTICULO_EPC. Identificador: {Identificador}, Producto: {Producto}",
                         epcResult.Identificador, epcResult.Producto);
                     return epcResult;
                 }
@@ -176,7 +176,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
         {
             try
             {
-                _logger.Information("Iniciando búsqueda asíncrona de producto por parámetros. Producto: {Producto}, Identificador: {Identificador}, NS: {NS}, Lote: {Lote}, CAD: {CAD}", 
+                _logger.Information("Iniciando búsqueda asíncrona de producto por parámetros. Producto: {Producto}, Identificador: {Identificador}, NS: {NS}, Lote: {Lote}, CAD: {CAD}",
                     dto?.Producto, dto?.Identificador, dto?.NS, dto?.Lote, dto?.CAD);
 
                 // Validar que Clave sea obligatorio
@@ -254,7 +254,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
 
                 if (epcResult != null)
                 {
-                    _logger.Information("Producto encontrado asíncronamente en tabla RFID_ARTICULO_EPC. Identificador: {Identificador}, Producto: {Producto}", 
+                    _logger.Information("Producto encontrado asíncronamente en tabla RFID_ARTICULO_EPC. Identificador: {Identificador}, Producto: {Producto}",
                         epcResult.Identificador, epcResult.Producto);
                     return epcResult;
                 }
@@ -274,9 +274,9 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Information("Iniciando obtención de producto por ID: {Id}", id);
-                
+
                 var producto = _context.RFID_ARTICULO.FirstOrDefault(x => x.ART_Clave == id);
-                
+
                 if (producto != null)
                 {
                     _logger.Information("Producto encontrado por ID: {Id}, Clave: {Clave}", id, producto.ART_Clave);
@@ -285,7 +285,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 {
                     _logger.Warning("No se encontró producto con ID: {Id}", id);
                 }
-                
+
                 return producto;
             }
             catch (Exception ex)
@@ -300,22 +300,22 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Information("Iniciando obtención de producto por clave: {Clave}", clave);
-                
+
                 var producto = await _context.RFID_ARTICULO
                     .Include(p => p.RFID_ARTICULO_EPC)
                     .Include(p => p.RFID_TID)
                     .FirstOrDefaultAsync(p => p.ART_Clave == clave);
-                
+
                 if (producto != null)
                 {
-                    _logger.Information("Producto encontrado por clave: {Clave}. EPCs: {CantidadEPCs}, TIDs: {CantidadTIDs}", 
+                    _logger.Information("Producto encontrado por clave: {Clave}. EPCs: {CantidadEPCs}, TIDs: {CantidadTIDs}",
                         clave, producto.RFID_ARTICULO_EPC?.Count ?? 0, producto.RFID_TID?.Count ?? 0);
                 }
                 else
                 {
                     _logger.Warning("No se encontró producto con clave: {Clave}", clave);
                 }
-                
+
                 return producto;
             }
             catch (Exception ex)
@@ -324,17 +324,17 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 throw new Exception($"Error al obtener el producto por clave: {ex.Message}");
             }
         }
-                
+
         public async Task<RFID_ARTICULO> AddAsync(RFID_ARTICULO producto)
         {
             try
             {
-                _logger.Information("Iniciando creación de producto. Clave: {Clave}, Descripción: {Descripcion}", 
+                _logger.Information("Iniciando creación de producto. Clave: {Clave}, Descripción: {Descripcion}",
                     producto?.ART_Clave, producto?.ART_Descripcion);
-                
+
                 _context.RFID_ARTICULO.Add(producto);
                 await _context.SaveChangesAsync();
-                
+
                 _logger.Information("Producto creado exitosamente. Clave: {Clave}", producto.ART_Clave);
                 return producto;
             }
@@ -351,10 +351,10 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             {
                 var cantidad = productos?.Count() ?? 0;
                 _logger.Information("Iniciando creación de {Cantidad} productos en lote", cantidad);
-                
+
                 _context.RFID_ARTICULO.AddRange(productos);
                 await _context.SaveChangesAsync();
-                
+
                 _logger.Information("Lote de {Cantidad} productos creado exitosamente", cantidad);
                 return productos;
             }
@@ -370,10 +370,10 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Information("Iniciando actualización de producto. Clave: {Clave}", producto?.ART_Clave);
-                
+
                 // El producto ya viene modificado por el mapper, solo necesitamos persistir los cambios
                 // Entity Framework detectará automáticamente todos los cambios en el producto y sus colecciones
-                
+
                 await _context.SaveChangesAsync();
                 _logger.Information("Producto actualizado exitosamente. Clave: {Clave}", producto.ART_Clave);
             }
@@ -389,7 +389,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Information("Iniciando eliminación de producto. ID: {Id}", id);
-                
+
                 var producto = await _context.RFID_ARTICULO
                     .Include(p => p.RFID_ARTICULO_EPC)
                     .Include(p => p.RFID_TID)
@@ -401,7 +401,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                     throw new Exception($"No se encontró el producto con ID {id}");
                 }
 
-                _logger.Debug("Producto encontrado para eliminación. EPCs: {CantidadEPCs}, TIDs: {CantidadTIDs}", 
+                _logger.Debug("Producto encontrado para eliminación. EPCs: {CantidadEPCs}, TIDs: {CantidadTIDs}",
                     producto.RFID_ARTICULO_EPC?.Count ?? 0, producto.RFID_TID?.Count ?? 0);
 
                 // Eliminar los registros relacionados primero
@@ -420,7 +420,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 // Finalmente eliminar el producto
                 _context.RFID_ARTICULO.Remove(producto);
                 await _context.SaveChangesAsync();
-                
+
                 _logger.Information("Producto y sus relaciones eliminados exitosamente. ID: {Id}", id);
             }
             catch (Exception ex)
@@ -437,10 +437,10 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             {
                 var cantidad = dto?.Count() ?? 0;
                 _logger.Information("Iniciando inserción de {Cantidad} ordenamientos EPC", cantidad);
-                
+
                 _context.RFID_ARTICULO_EPC.AddRange(dto);
                 await _context.SaveChangesAsync();
-                
+
                 _logger.Information("{Cantidad} ordenamientos EPC insertados exitosamente", cantidad);
                 return dto;
             }
@@ -457,10 +457,10 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             {
                 var cantidad = dto?.Count() ?? 0;
                 _logger.Information("Iniciando inserción de {Cantidad} ordenamientos TID", cantidad);
-                
+
                 _context.RFID_TID.AddRange(dto);
                 await _context.SaveChangesAsync();
-                
+
                 _logger.Information("{Cantidad} ordenamientos TID insertados exitosamente", cantidad);
                 return dto;
             }
@@ -477,11 +477,11 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Debug("Verificando existencia de identificador en EPC: {Identificador}", identificador);
-                
+
                 var existe = await _context.RFID_ARTICULO_EPC.AnyAsync(e => e.EPC_EPC == identificador);
-                
+
                 _logger.Debug("Resultado de verificación EPC para identificador {Identificador}: {Existe}", identificador, existe);
-                
+
                 return existe;
             }
             catch (Exception ex)
@@ -496,11 +496,11 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Debug("Verificando existencia de identificador en TID: {Identificador}", identificador);
-                
+
                 var existe = await _context.RFID_TID.AnyAsync(t => t.TID_Clave == identificador);
-                
+
                 _logger.Debug("Resultado de verificación TID para identificador {Identificador}: {Existe}", identificador, existe);
-                
+
                 return existe;
             }
             catch (Exception ex)
@@ -515,11 +515,11 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Debug("Verificando existencia de clave de producto: {Clave}", clave);
-                
+
                 var existe = await _context.RFID_ARTICULO.AnyAsync(p => p.ART_Clave == clave);
-                
+
                 _logger.Debug("Resultado de verificación de clave de producto {Clave}: {Existe}", clave, existe);
-                
+
                 return existe;
             }
             catch (Exception ex)
@@ -534,13 +534,13 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Information("Obteniendo tipo de ordenamiento para producto con clave: {Clave}", clave);
-                
+
                 var producto = await _context.RFID_ARTICULO
                     .Include(p => p.RFID_TIPO_ORDENAMIENTO)
                     .FirstOrDefaultAsync(p => p.ART_Clave == clave);
 
                 var tipoOrdenamiento = producto?.TOR_Clave;
-                
+
                 if (tipoOrdenamiento != null)
                 {
                     _logger.Information("Tipo de ordenamiento obtenido para producto {Clave}: {TipoOrdenamiento}", clave, tipoOrdenamiento);
@@ -549,7 +549,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 {
                     _logger.Warning("No se encontró tipo de ordenamiento para producto con clave: {Clave}", clave);
                 }
-                
+
                 return tipoOrdenamiento;
             }
             catch (Exception ex)
@@ -564,11 +564,11 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Debug("Verificando existencia de identificador en EPC para producto: {Identificador}, Producto: {ProductoClave}", identificador, productoClave);
-                
+
                 var existe = await _context.RFID_ARTICULO_EPC.AnyAsync(e => e.EPC_EPC == identificador && e.ART_Clave == productoClave);
-                
+
                 _logger.Debug("Resultado de verificación EPC por producto para identificador {Identificador}: {Existe}", identificador, existe);
-                
+
                 return existe;
             }
             catch (Exception ex)
@@ -583,11 +583,11 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
             try
             {
                 _logger.Debug("Verificando existencia de identificador en TID para producto: {Identificador}, Producto: {ProductoClave}", identificador, productoClave);
-                
+
                 var existe = await _context.RFID_TID.AnyAsync(t => t.TID_Clave == identificador && t.TID_Asignado == productoClave);
-                
+
                 _logger.Debug("Resultado de verificación TID por producto para identificador {Identificador}: {Existe}", identificador, existe);
-                
+
                 return existe;
             }
             catch (Exception ex)

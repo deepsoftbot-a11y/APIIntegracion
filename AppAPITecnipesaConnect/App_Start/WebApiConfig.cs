@@ -1,9 +1,5 @@
-﻿using Swashbuckle.Application;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using AppAPITecnipesaConnect.App_Start;
 using System.Web.Http;
-using AppAPITecnipesaConnect.App_Start;
 
 namespace AppAPITecnipesaConnect
 {

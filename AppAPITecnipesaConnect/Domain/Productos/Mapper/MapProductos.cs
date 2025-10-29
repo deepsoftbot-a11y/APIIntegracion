@@ -1,22 +1,115 @@
-﻿using System;
+﻿using AppAPITecnipesaConnect.Domain.Productos.DTOs;
+using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using AppAPITecnipesaConnect.Domain.Productos.DTOs;
-using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
 
 namespace AppAPITecnipesaConnect.Domain.Productos.Mapper
 {
     public class MapProductos
     {
+        /// <summary>
+        /// Mapea una lista de RFID_ARTICULO_EPC a ProductoDto de manera null-safe
+        /// Usa la propiedad de navegación RFID_ARTICULO que debe estar cargada con Include()
+        /// </summary>
+        public List<ProductoDto> MapearListaEPC(List<RFID_ARTICULO_EPC> listaEPC)
+        {
+            if (listaEPC == null || !listaEPC.Any())
+            {
+                return new List<ProductoDto>();
+            }
+
+            try
+            {
+                return listaEPC.Select(epc => new ProductoDto
+                {
+                    // Datos del artículo padre (navegación inversa)
+                    ART_Clave = epc.ART_Clave ?? string.Empty,
+                    ART_Descripcion = epc.RFID_ARTICULO?.ART_Descripcion ?? string.Empty,
+                    ART_Dato1 = epc.RFID_ARTICULO?.ART_Dato1 ?? string.Empty,
+                    ART_Dato2 = epc.RFID_ARTICULO?.ART_Dato2 ?? string.Empty,
+                    TOR_Clave = epc.RFID_ARTICULO?.TOR_Clave ?? string.Empty,
+
+                    // Datos del EPC
+                    EPC_LOTE = epc.EPC_LOTE ?? string.Empty,
+                    EPC_Fec_Caducidad = epc.EPC_Fec_Caducidad?.ToString("yyyy-MM-dd") ?? string.Empty,
+                    EPC_EPC = epc.EPC_EPC ?? string.Empty,
+                    EPC_Dato1 = epc.EPC_Dato1 ?? string.Empty,
+                    EPC_Dato2 = epc.EPC_Dato2 ?? string.Empty,
+
+                    // Datos TID vacíos
+                    TID_NumSerie = string.Empty,
+                    TID_Clave = string.Empty,
+                    TID_Dato1 = string.Empty,
+                    TID_Dato2 = string.Empty
+                }).ToList();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(
+                    $"Error al mapear productos EPC. Cantidad: {listaEPC.Count}. " +
+                    "Asegúrese de que la propiedad de navegación RFID_ARTICULO esté cargada con Include().",
+                    ex);
+            }
+        }
+
+        /// <summary>
+        /// Mapea una lista de RFID_TID a ProductoDto de manera null-safe
+        /// Usa la propiedad de navegación RFID_ARTICULO que debe estar cargada con Include()
+        /// </summary>
+        public List<ProductoDto> MapearListaTID(List<RFID_TID> listaTID)
+        {
+            if (listaTID == null || !listaTID.Any())
+            {
+                return new List<ProductoDto>();
+            }
+
+            try
+            {
+                return listaTID.Select(tid => new ProductoDto
+                {
+                    // Datos del artículo padre (navegación inversa)
+                    ART_Clave = tid.TID_Asignado ?? string.Empty,
+                    ART_Descripcion = tid.RFID_ARTICULO?.ART_Descripcion ?? string.Empty,
+                    ART_Dato1 = tid.RFID_ARTICULO?.ART_Dato1 ?? string.Empty,
+                    ART_Dato2 = tid.RFID_ARTICULO?.ART_Dato2 ?? string.Empty,
+                    TOR_Clave = tid.RFID_ARTICULO?.TOR_Clave ?? string.Empty,
+
+                    // Datos EPC vacíos
+                    EPC_LOTE = string.Empty,
+                    EPC_Fec_Caducidad = string.Empty,
+                    EPC_EPC = string.Empty,
+                    EPC_Dato1 = string.Empty,
+                    EPC_Dato2 = string.Empty,
+
+                    // Datos del TID
+                    TID_NumSerie = tid.TID_NumSerie ?? string.Empty,
+                    TID_Clave = tid.TID_Clave ?? string.Empty,
+                    TID_Dato1 = tid.TID_Dato1 ?? string.Empty,
+                    TID_Dato2 = tid.TID_Dato2 ?? string.Empty
+                }).ToList();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(
+                    $"Error al mapear productos TID. Cantidad: {listaTID.Count}. " +
+                    "Asegúrese de que la propiedad de navegación RFID_ARTICULO esté cargada con Include().",
+                    ex);
+            }
+        }
         public List<ProductoDto> CombinarListaConObjeto<T>(List<T> lista, RFID_ARTICULO extra)
         {
+            // Evitar referencias nulas cuando la lista no existe o está vacía
+            if (lista == null || lista.Count == 0)
+                return new List<ProductoDto>();
+
             ExpressMapper.Mapper.Reset();
             ExpressMapper.Mapper.Register<T, ProductoDto>()
-                .Member(dest => dest.ART_Clave, src => extra.ART_Clave)
-                .Member(dest => dest.ART_Descripcion, src => extra.ART_Descripcion)
-                .Member(dest => dest.ART_Dato1, src => extra.ART_Dato1)
-                .Member(dest => dest.ART_Dato2, src => extra.ART_Dato2)
-                .Member(dest => dest.TOR_Clave, src => extra.TOR_Clave);
+                .Member(dest => dest.ART_Clave, src => extra != null ? extra.ART_Clave : null)
+                .Member(dest => dest.ART_Descripcion, src => extra != null ? extra.ART_Descripcion : null)
+                .Member(dest => dest.ART_Dato1, src => extra != null ? extra.ART_Dato1 : null)
+                .Member(dest => dest.ART_Dato2, src => extra != null ? extra.ART_Dato2 : null)
+                .Member(dest => dest.TOR_Clave, src => extra != null ? extra.TOR_Clave : null);
             // Mapear lista
             return ExpressMapper.Mapper.Map<List<T>, List<ProductoDto>>(lista);
         }

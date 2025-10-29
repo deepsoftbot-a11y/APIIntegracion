@@ -15,4 +15,4 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Interfaces
         Task DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
     }
-} 
+}

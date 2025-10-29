@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-
-namespace AppAPITecnipesaConnect.Domain.Usuarios.Models
+﻿namespace AppAPITecnipesaConnect.Domain.Usuarios.Models
 {
     public class Usuarios_mdl
     {

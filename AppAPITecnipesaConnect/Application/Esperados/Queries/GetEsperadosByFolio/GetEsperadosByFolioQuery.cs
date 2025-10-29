@@ -21,4 +21,4 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadosByFol
             return EsperadoMapper.ToDtoList(esperados);
         }
     }
-} 
+}

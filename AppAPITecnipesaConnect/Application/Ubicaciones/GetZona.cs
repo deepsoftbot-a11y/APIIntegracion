@@ -2,11 +2,9 @@
 using AppAPITecnipesaConnect.Domain.Ubicaciones.Mapper;
 using AppAPITecnipesaConnect.Domain.Ubicaciones.Models;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using Serilog;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using Serilog;
 
 namespace AppAPITecnipesaConnect.Applicacion.Ubicaciones
 {
@@ -27,7 +25,7 @@ namespace AppAPITecnipesaConnect.Applicacion.Ubicaciones
             try
             {
                 _logger.Information("Iniciando obtención de todas las zonas desde la base de datos");
-                
+
                 var zonas = _zonaRepository.GetAll();
 
                 if (zonas == null)
@@ -37,9 +35,9 @@ namespace AppAPITecnipesaConnect.Applicacion.Ubicaciones
                 }
 
                 _logger.Debug("Obtenidas {Cantidad} zonas de la base de datos", zonas?.Count ?? 0);
-                
+
                 var zonasMapeadas = _mapZonas.CombinarLista(zonas);
-                
+
                 _logger.Information("Mapeo completado. Total zonas mapeadas: {Cantidad}", zonasMapeadas?.Count ?? 0);
                 return zonasMapeadas;
             }

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-
-namespace AppAPITecnipesaConnect.Domain.Lecturas.Models
+﻿namespace AppAPITecnipesaConnect.Domain.Lecturas.Models
 {
     public class Evaluar_mdl
     {

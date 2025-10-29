@@ -12,7 +12,7 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Mappers
         {
             if (string.IsNullOrEmpty(value) || string.IsNullOrWhiteSpace(value))
                 return null;
-            
+
             return value.Trim();
         }
 
@@ -82,4 +82,4 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Mappers
             entity.ESP_Dato2 = NormalizeString(dto.Dato2);
         }
     }
-} 
+}

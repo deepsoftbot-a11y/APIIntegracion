@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs
 {
     public class UpdateProcesoLecturaEstatusDto
@@ -15,4 +13,4 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.DTOs
         public int? Verde { get; set; }
         public int? Azul { get; set; }
     }
-} 
+}

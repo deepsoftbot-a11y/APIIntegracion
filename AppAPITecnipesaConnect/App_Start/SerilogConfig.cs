@@ -22,4 +22,4 @@ namespace AppAPITecnipesaConnect.App_Start
             Log.Information("Iniciando la aplicación...");
         }
     }
-} 
+}

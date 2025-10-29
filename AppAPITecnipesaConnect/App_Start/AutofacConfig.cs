@@ -10,6 +10,7 @@ using AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarFolios;
 using AppAPITecnipesaConnect.Domain.Esperados.Interfaces;
 using AppAPITecnipesaConnect.Domain.IRepository;
 using AppAPITecnipesaConnect.Domain.Lecturas.Mapper;
+using AppAPITecnipesaConnect.Domain.Lecturas.Services;
 using AppAPITecnipesaConnect.Domain.Mapa.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
@@ -27,8 +28,8 @@ using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
 using AppAPITecnipesaConnect.Infrastructure.Ubicaciones;
 using AppAPITecnipesaConnect.Infrastructure.Usuarios;
 using Autofac;
-using Autofac.Integration.WebApi;
 using Autofac.Core;
+using Autofac.Integration.WebApi;
 using FluentValidation;
 using MediatR;
 using Serilog;
@@ -122,7 +123,7 @@ namespace AppAPITecnipesaConnect
             builder.RegisterType<GetUsuarios>().AsSelf().InstancePerLifetimeScope();
             builder.RegisterType<ReadProceso>().AsSelf().InstancePerLifetimeScope();
             builder.RegisterType<ReadFaltantes>().AsSelf().InstancePerLifetimeScope();
-
+            builder.RegisterType<CalcularFaltantes>().AsSelf().InstancePerLifetimeScope();
             // Registrar Validadores de manera genérica
             builder.RegisterAssemblyTypes(assemblies)
                 .Where(t => t.IsClosedTypeOf(typeof(IValidator<>)))
@@ -130,26 +131,26 @@ namespace AppAPITecnipesaConnect
                 .InstancePerLifetimeScope();
 
             // Registrar ProductoValidator específicamente para asegurar la inyección de dependencias
-            builder.RegisterType<AppAPITecnipesaConnect.Domain.Productos.Validators.ProductoValidator>()
-                .As<IValidator<AppAPITecnipesaConnect.Domain.Productos.DTOs.ProductoAddDto>>()
+            builder.RegisterType<Domain.Productos.Validators.ProductoValidator>()
+                .As<IValidator<ProductoAddDto>>()
                 .InstancePerLifetimeScope();
 
             // Registrar ProductoUpdateValidator específicamente para asegurar la inyección de dependencias
-            builder.RegisterType<AppAPITecnipesaConnect.Domain.Productos.Validators.ProductoUpdateValidator>()
-                .As<IValidator<AppAPITecnipesaConnect.Domain.Productos.DTOs.ProductoUpdateDto>>()
+            builder.RegisterType<Domain.Productos.Validators.ProductoUpdateValidator>()
+                .As<IValidator<ProductoUpdateDto>>()
                 .InstancePerLifetimeScope();
 
             // Registrar AgregarOrdenaminetoValidator específicamente para asegurar la inyección de dependencias
-            builder.RegisterType<AppAPITecnipesaConnect.Domain.Productos.Validators.AgregarOrdenaminetoValidator>()
-                .As<IValidator<AppAPITecnipesaConnect.Domain.Productos.DTOs.AgregarOrdenamientoDto>>()
+            builder.RegisterType<Domain.Productos.Validators.AgregarOrdenaminetoValidator>()
+                .As<IValidator<AgregarOrdenamientoDto>>()
                 .InstancePerLifetimeScope();
 
             // Registrar EsperadoValidator específicamente para asegurar la inyección de dependencias
-            builder.RegisterType<AppAPITecnipesaConnect.Domain.Esperados.Validators.EsperadoValidator>()
-                .As<IValidator<AppAPITecnipesaConnect.Domain.Esperados.DTOs.EsperadoCreateDto>>()
+            builder.RegisterType<Domain.Esperados.Validators.EsperadoValidator>()
+                .As<IValidator<Domain.Esperados.DTOs.EsperadoCreateDto>>()
                 .WithParameter(new ResolvedParameter(
-                    (pi, ctx) => pi.ParameterType == typeof(AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces.IProcesoLecturasRepository),
-                    (pi, ctx) => ctx.Resolve<AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces.IProcesoLecturasRepository>()))
+                    (pi, ctx) => pi.ParameterType == typeof(IProcesoLecturasRepository),
+                    (pi, ctx) => ctx.Resolve<IProcesoLecturasRepository>()))
                 .InstancePerLifetimeScope();
 
             // Registrar dependencias de Esperados
@@ -165,14 +166,14 @@ namespace AppAPITecnipesaConnect
             // Configuración MQTT optimizada con parámetros avanzados
             builder.RegisterType<MqttPublisherService>()
                 .As<IMqttPublisherService>()
-                .WithParameter("host", System.Configuration.ConfigurationManager.AppSettings["MQTT:Host"] ?? "localhost")
-                .WithParameter("port", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:Port"] ?? "1883"))
-                .WithParameter("user", System.Configuration.ConfigurationManager.AppSettings["MQTT:User"] ?? "")
-                .WithParameter("password", System.Configuration.ConfigurationManager.AppSettings["MQTT:Password"] ?? "")
-                .WithParameter("connectionTimeoutSeconds", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:ConnectionTimeoutSeconds"] ?? "10"))
-                .WithParameter("publishTimeoutSeconds", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:PublishTimeoutSeconds"] ?? "5"))
-                .WithParameter("useWebSocket", bool.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:UseWebSocket"] ?? "false"))
-                .WithParameter("circuitBreakerFailureThreshold", int.Parse(System.Configuration.ConfigurationManager.AppSettings["MQTT:CircuitBreakerFailureThreshold"] ?? "5"))
+                .WithParameter("host", ConfigurationManager.AppSettings["MQTT:Host"] ?? "localhost")
+                .WithParameter("port", int.Parse(ConfigurationManager.AppSettings["MQTT:Port"] ?? "1883"))
+                .WithParameter("user", ConfigurationManager.AppSettings["MQTT:User"] ?? "")
+                .WithParameter("password", ConfigurationManager.AppSettings["MQTT:Password"] ?? "")
+                .WithParameter("connectionTimeoutSeconds", int.Parse(ConfigurationManager.AppSettings["MQTT:ConnectionTimeoutSeconds"] ?? "10"))
+                .WithParameter("publishTimeoutSeconds", int.Parse(ConfigurationManager.AppSettings["MQTT:PublishTimeoutSeconds"] ?? "5"))
+                .WithParameter("useWebSocket", bool.Parse(ConfigurationManager.AppSettings["MQTT:UseWebSocket"] ?? "false"))
+                .WithParameter("circuitBreakerFailureThreshold", int.Parse(ConfigurationManager.AppSettings["MQTT:CircuitBreakerFailureThreshold"] ?? "5"))
                 .SingleInstance(); // Cambiado a Singleton para reutilizar conexión
 
             // Registrar el servicio MQTT para procesos de lectura
@@ -181,8 +182,8 @@ namespace AppAPITecnipesaConnect
                 .InstancePerLifetimeScope();
 
             // Registrar servicios de ProcesoLectura
-            builder.RegisterType<AppAPITecnipesaConnect.Application.ProcesoLecturas.Services.ProcesoLecturaSearchService>()
-                .As<AppAPITecnipesaConnect.Application.ProcesoLecturas.Services.Interfaces.IProcesoLecturaSearchService>()
+            builder.RegisterType<Application.ProcesoLecturas.Services.ProcesoLecturaSearchService>()
+                .As<Application.ProcesoLecturas.Services.Interfaces.IProcesoLecturaSearchService>()
                 .InstancePerLifetimeScope();
 
             var container = builder.Build();

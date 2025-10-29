@@ -16,16 +16,16 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.VerificarFolios
         public List<string> Execute(List<RFID_ESPERADO> esperados)
         {
             var folios = esperados.Select(e => e.FOL_Folio).Distinct();
-            
+
             var foliosExistentes = _dbContext.RFID_ESPERADO
                 .Where(e => folios.Contains(e.FOL_Folio))
                 .Select(e => e.FOL_Folio)
                 .Distinct()
                 .ToList();
 
-            return foliosExistentes.Any() 
+            return foliosExistentes.Any()
                 ? new List<string> { $"Ya existen esperados para los folios: {string.Join(", ", foliosExistentes)}" }
                 : new List<string>();
         }
     }
-} 
+}

@@ -1,7 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 
 namespace AppAPITecnipesaConnect.Domain.Productos.DTOs
 {
@@ -36,4 +33,4 @@ namespace AppAPITecnipesaConnect.Domain.Productos.DTOs
         /// </summary>
         public List<OrdenamientoDto> Ordenamientos { get; set; }
     }
-} 
+}

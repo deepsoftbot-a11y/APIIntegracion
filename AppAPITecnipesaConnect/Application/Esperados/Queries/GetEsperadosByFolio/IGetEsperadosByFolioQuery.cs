@@ -8,4 +8,4 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadosByFol
     {
         Task<List<EsperadoCreateDto>> Execute(string folio);
     }
-} 
+}

@@ -8,4 +8,4 @@ namespace AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados
     {
         Task<(bool success, List<string> errors)> Execute(List<EsperadoCreateDto> esperadosDto);
     }
-} 
+}

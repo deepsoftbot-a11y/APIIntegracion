@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-
-namespace AppAPITecnipesaConnect.Domain.Productos.DTOs
+﻿namespace AppAPITecnipesaConnect.Domain.Productos.DTOs
 {
     public class AgregarOrdenamientoDto
     {

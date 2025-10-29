@@ -1,10 +1,10 @@
-using System.Web.Http;
-using WebActivatorEx;
 using AppAPITecnipesaConnect;
 using Swashbuckle.Application;
 using System;
 using System.IO;
 using System.Reflection;
+using System.Web.Http;
+using WebActivatorEx;
 
 [assembly: PreApplicationStartMethod(typeof(SwaggerConfig), "Register")]
 

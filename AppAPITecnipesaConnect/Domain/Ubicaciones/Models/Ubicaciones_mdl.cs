@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-
-namespace AppAPITecnipesaConnect.Domain.Ubicaciones.Models
+﻿namespace AppAPITecnipesaConnect.Domain.Ubicaciones.Models
 {
     public class Ubicaciones_mdl
     {

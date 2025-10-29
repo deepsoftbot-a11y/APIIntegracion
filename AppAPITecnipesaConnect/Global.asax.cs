@@ -1,7 +1,6 @@
-using System.Web.Http;
-using AppAPITecnipesaConnect.App_Start;
 using Serilog;
 using System.IO;
+using System.Web.Http;
 
 namespace AppAPITecnipesaConnect
 {
@@ -24,10 +23,10 @@ namespace AppAPITecnipesaConnect
                     .CreateLogger();
 
                 Log.Information("Configurando la aplicación...");
-                
+
                 GlobalConfiguration.Configure(WebApiConfig.Register);
                 AutofacConfig.Configure();
-                
+
                 Log.Information("Aplicación iniciada correctamente");
             }
             catch (System.Exception ex)

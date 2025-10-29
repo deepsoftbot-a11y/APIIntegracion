@@ -1,5 +1,3 @@
-using System;
-
 namespace AppAPITecnipesaConnect.Domain.Productos.DTOs
 {
     public class ProductoDto
@@ -19,4 +17,4 @@ namespace AppAPITecnipesaConnect.Domain.Productos.DTOs
         public string TID_Dato1 { get; set; }
         public string TID_Dato2 { get; set; }
     }
-} 
+}

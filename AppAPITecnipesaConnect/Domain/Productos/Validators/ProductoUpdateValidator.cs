@@ -19,7 +19,7 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
                 {
                     if (string.IsNullOrWhiteSpace(clave))
                         return false; // La validación de NotEmpty se encargará del error
-                    
+
                     return await _productoRepository.ExisteClaveProductoAsync(clave);
                 }).WithMessage("El producto no existe");
 
@@ -39,8 +39,8 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
                 .WithMessage("No se pueden agregar más de 100 ordenamientos por producto");
 
             RuleForEach(x => x.Ordenamientos)
-                .SetValidator((producto, ordenamiento) => 
+                .SetValidator((producto, ordenamiento) =>
                     new OrdenamientoUpdateDtoValidator(_productoRepository, producto.Clave, null));
         }
     }
-} 
+}

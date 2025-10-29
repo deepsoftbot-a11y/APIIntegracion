@@ -12,7 +12,7 @@ namespace AppAPITecnipesaConnect.Controllers
     {
         private readonly GetZona _getZona;
         private readonly ILogger _logger = Log.ForContext<UbicacionController>();
-        
+
         public UbicacionController(GetZona getZona)
         {
             _getZona = getZona;
@@ -32,9 +32,9 @@ namespace AppAPITecnipesaConnect.Controllers
             try
             {
                 _logger.Information("Iniciando obtención de ubicaciones");
-                
+
                 var zonas = _getZona.AllZonas();
-                
+
                 _logger.Information("Se encontraron {Cantidad} ubicaciones", zonas?.Count ?? 0);
                 return Ok(zonas);
             }

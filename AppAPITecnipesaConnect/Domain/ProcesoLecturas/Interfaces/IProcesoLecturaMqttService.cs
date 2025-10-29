@@ -18,7 +18,7 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces
         /// <param name="zona">Zona del proceso</param>
         /// <returns>True si la notificación fue exitosa</returns>
         Task<bool> NotificarActivacionProcesoAsync(ProcesoLecturaCreateDto procesoDto, string instalacion, string almacen, string zona);
-        
+
         /// <summary>
         /// Notifica la desactivación de un proceso de lectura
         /// </summary>
@@ -28,14 +28,14 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces
         /// <param name="zona">Zona del proceso</param>
         /// <returns>True si la notificación fue exitosa</returns>
         Task<bool> NotificarDesactivacionProcesoAsync(string folio, string instalacion, string almacen, string zona);
-        
+
         /// <summary>
         /// Notifica la actualización de un proceso de lectura
         /// </summary>
         /// <param name="proceso">Proceso de lectura actualizado</param>
         /// <returns>True si la notificación fue exitosa</returns>
         Task<bool> NotificarActualizacionProcesoAsync(RFID_FOLIO_LECTURAS proceso);
-        
+
         /// <summary>
         /// Notifica el control de baliza para un proceso
         /// </summary>
@@ -44,4 +44,4 @@ namespace AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces
         /// <returns>True si la notificación fue exitosa</returns>
         Task<bool> NotificarControlBalizaAsync(ControlBalizaDto controlBaliza, RFID_FOLIO_LECTURAS proceso);
     }
-} 
+}

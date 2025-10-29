@@ -1,10 +1,10 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
-using System.Linq;
 
 namespace AppAPITecnipesaConnect.Infrastructure.Auth
 {
@@ -27,7 +27,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Auth
                 throw new InvalidOperationException("No se pudo resolver IJwtService desde el contenedor de dependencias.");
             }
 
-            if (actionContext.Request.Headers.Authorization == null || 
+            if (actionContext.Request.Headers.Authorization == null ||
                 !actionContext.Request.Headers.Authorization.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase))
             {
                 throw new HttpResponseException(new HttpResponseMessage(HttpStatusCode.Unauthorized)
@@ -50,4 +50,4 @@ namespace AppAPITecnipesaConnect.Infrastructure.Auth
             actionContext.RequestContext.Principal = principal;
         }
     }
-} 
+}

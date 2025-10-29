@@ -22,7 +22,7 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Validators
                         return false;
 
                     var procesoLectura = _procesoLecturasRepository.ReadByidLectura(idLectura);
-                    
+
                     if (procesoLectura == null)
                         return false;
 
@@ -45,7 +45,7 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Validators
                 .MaximumLength(35).WithMessage("El lote no debe exceder los 35 caracteres");
 
             RuleFor(x => x.CAD)
-                .Must(caducidad => string.IsNullOrEmpty(caducidad) || DateTime.TryParse(caducidad,out _))
+                .Must(caducidad => string.IsNullOrEmpty(caducidad) || DateTime.TryParse(caducidad, out _))
                 .WithMessage("La fecha de caducidad no puede ser futura o debe tener un formato válido");
 
             RuleFor(x => x.Identificador)
@@ -58,4 +58,4 @@ namespace AppAPITecnipesaConnect.Domain.Esperados.Validators
                 .MaximumLength(100).WithMessage("El dato 2 no debe exceder los 100 caracteres");
         }
     }
-} 
+}
