@@ -39,11 +39,6 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
             RuleFor(x => x.Dato2)
                 .MaximumLength(100).WithMessage("El Dato 2 no puede exceder los 100 caracteres");
 
-            // Validación de la colección de ordenamientos
-            RuleFor(x => x.Ordenamientos)
-                .Must(ordenamientos => ordenamientos == null || ordenamientos.Count <= 100)
-                .WithMessage("No se pueden agregar más de 100 ordenamientos por producto");
-
             RuleForEach(x => x.Ordenamientos)
                 .SetValidator((producto, ordenamiento) =>
                     new OrdenamientoDtoValidator(_productoRepository, producto.Tipo_Ordenamiento));
