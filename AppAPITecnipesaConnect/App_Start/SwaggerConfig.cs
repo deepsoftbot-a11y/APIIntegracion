@@ -20,15 +20,7 @@ namespace AppAPITecnipesaConnect
                 .EnableSwagger(c =>
                     {
                         c.SingleApiVersion("v1", "API de Tecnipesa Connect")
-                            .Description("API para la gestión de productos y lecturas RFID")
-                            .TermsOfService("Términos de servicio")
-                            .Contact(cc => cc
-                                .Name("Equipo de Desarrollo")
-                                .Url("https://www.tecnipesa.com")
-                                .Email("soporte@tecnipesa.com"))
-                            .License(lc => lc
-                                .Name("Licencia Propietaria")
-                                .Url("https://www.tecnipesa.com/licencia"));
+                            .Description("Versión 1.0.9");
 
                         c.IncludeXmlComments(GetXmlCommentsPath());
                         c.DescribeAllEnumsAsStrings();

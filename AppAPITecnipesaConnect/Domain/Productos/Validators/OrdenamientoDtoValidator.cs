@@ -74,13 +74,14 @@ namespace AppAPITecnipesaConnect.Domain.Productos.Validators
                 .WithMessage("El número de serie debe estar vacío para el tipo de ordenamiento MX")
                 .When(x => _tipoOrdenamiento == "MX");
 
-            // Tipo FC: Lote y Caducidad requeridos, Numero_Serie vacío
-            RuleFor(x => x.Lote)
-                .NotEmpty().WithMessage("El lote es requerido para el tipo de ordenamiento FC")
-                .When(x => _tipoOrdenamiento == "FC");
-
+            // Tipo FC: Caducidad requeridos, Numero_Serie vacío
             RuleFor(x => x.Caducidad)
                 .NotEmpty().WithMessage("La fecha de caducidad es requerida para el tipo de ordenamiento FC")
+                .When(x => _tipoOrdenamiento == "FC");
+
+            RuleFor(x => x.Lote)
+                .Must(lote => string.IsNullOrWhiteSpace(lote))
+                .WithMessage("El lote debe estar vacío para el tipo de ordenamiento FC")
                 .When(x => _tipoOrdenamiento == "FC");
 
             RuleFor(x => x.Numero_Serie)
