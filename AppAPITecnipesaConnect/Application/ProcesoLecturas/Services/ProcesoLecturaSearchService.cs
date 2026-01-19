@@ -50,7 +50,6 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
 
             if (procesoLectura != null)
             {
-                _logger.Debug("Proceso encontrado por ID: {@ProcesoLectura}", procesoLectura);
                 return procesoLectura;
             }
 
