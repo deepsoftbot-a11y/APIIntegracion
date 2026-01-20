@@ -37,10 +37,8 @@ namespace AppAPITecnipesaConnect.Applicacion.Lecturas
                     throw new Exception("No se encontraron el proceso de lectura.");
                 }
 
-                _logger.Debug("Obteniendo lecturas válidas para ID: {IdLectura}", idLectura);
                 var lecturasValidas = _lecturaRepository.ReadLecturasByDireccion(idLectura, procesosLectura.FOL_TipoProceso.ToString());
 
-                _logger.Debug("Calculando faltantes para {CantidadLecturas} lecturas válidas", lecturasValidas?.Count ?? 0);
                 var faltantes = _calcularFaltantes.CalcularProductosFaltantes(
                     procesosLectura.RFID_ESPERADO.ToList(),
                     lecturasValidas);

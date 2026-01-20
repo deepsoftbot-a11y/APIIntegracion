@@ -29,8 +29,6 @@ namespace AppAPITecnipesaConnect.Application.Productos.Queries
         {
             try
             {
-                _logger.Information("Obteniendo todos los productos");
-
                 var productosClave = await _productoRepository.GetAllAsync();
 
                 if (productosClave == null || !productosClave.Any())
@@ -38,8 +36,6 @@ namespace AppAPITecnipesaConnect.Application.Productos.Queries
                     _logger.Warning("No se encontraron productos clave en la base de datos");
                     return Enumerable.Empty<ProductoDto>();
                 }
-
-                _logger.Debug("Obtenidos {Cantidad} productos clave de la base de datos", productosClave?.Count() ?? 0);
 
                 var allProductos = new List<ProductoDto>();
                 int productosEPC = 0;
@@ -60,9 +56,6 @@ namespace AppAPITecnipesaConnect.Application.Productos.Queries
                         productosTID += cantidadTID;
                     }
                 }
-
-                _logger.Information("Mapeo completado. Total productos: {TotalProductos} (EPC: {ProductosEPC}, TID: {ProductosTID})",
-                    allProductos.Count, productosEPC, productosTID);
 
                 return allProductos;
             }
@@ -93,9 +86,6 @@ namespace AppAPITecnipesaConnect.Application.Productos.Queries
 
             listaDestino.AddRange(productosEPCMapped);
 
-            _logger.Debug("Mapeados {Cantidad} productos EPC para el producto clave {ProductoClave}",
-                productosEPCMapped.Count, item.ART_Clave);
-
             return productosEPCMapped.Count;
         }
 
@@ -118,9 +108,6 @@ namespace AppAPITecnipesaConnect.Application.Productos.Queries
             }
 
             listaDestino.AddRange(productosTIDMapped);
-
-            _logger.Debug("Mapeados {Cantidad} productos TID para el producto clave {ProductoClave}",
-                productosTIDMapped.Count, item.ART_Clave);
 
             return productosTIDMapped.Count;
         }

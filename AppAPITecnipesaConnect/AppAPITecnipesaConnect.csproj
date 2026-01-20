@@ -493,7 +493,6 @@
     <Compile Include="Infrastructure\Ubicaciones\ZonaRepository.cs" />
     <Compile Include="Infrastructure\Usuarios\UsuarioRepository.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="App_Start\SerilogConfig.cs" />
     <Compile Include="App_Start\LoggingActionFilter.cs" />
     <Compile Include="Domain\ProcesoLecturas\DTOs\ProcesoLecturaCreateDto.cs" />
     <Compile Include="Domain\ProcesoLecturas\DTOs\ProcesoLecturaDto.cs" />

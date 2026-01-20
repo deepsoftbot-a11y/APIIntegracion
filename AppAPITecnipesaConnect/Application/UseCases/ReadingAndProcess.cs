@@ -35,8 +35,6 @@ namespace AppAPITecnipesaConnect.Applicacion.UseCase
         {
             try
             {
-                _logger.Information("Iniciando ejecución de proceso de lectura para Folio: {Folio}", lecturas_Mdl.Proceso?.FOL_Folio);
-
                 // obtener el proceso de lectura
                 var procesoLectura = _procesolecturaRepository.ReadByidLectura(lecturas_Mdl.Proceso.FOL_Folio);
 
@@ -50,7 +48,6 @@ namespace AppAPITecnipesaConnect.Applicacion.UseCase
                     // Procesar esperados
                     if (lecturas_Mdl.Esperados != null && lecturas_Mdl.Esperados.Any())
                     {
-                        _logger.Debug("Procesando {Cantidad} esperados", lecturas_Mdl.Esperados.Count);
                         var esperados = _mapEsperado.Esperados(lecturas_Mdl.Esperados);
                         procesoLectura.RFID_ESPERADO = esperados;
                     }
@@ -65,7 +62,6 @@ namespace AppAPITecnipesaConnect.Applicacion.UseCase
                 // Procesar lecturas de tags
                 if (lecturas_Mdl.LecturasTag != null && lecturas_Mdl.LecturasTag.Any())
                 {
-                    _logger.Debug("Procesando {Cantidad} lecturas de tags", lecturas_Mdl.LecturasTag.Count);
                     var lecturasTag = _mapLecturas.Tag(lecturas_Mdl.LecturasTag);
                     if (!_lecturasTRepository.CreateList(lecturasTag))
                     {
@@ -77,7 +73,6 @@ namespace AppAPITecnipesaConnect.Applicacion.UseCase
                 // Procesar lecturas de catálogo
                 if (lecturas_Mdl.LecturasCatalogo != null && lecturas_Mdl.LecturasCatalogo.Any())
                 {
-                    _logger.Debug("Procesando {Cantidad} lecturas de catálogo", lecturas_Mdl.LecturasCatalogo.Count);
                     var lecturasCatalogo = _mapLecturas.Catalogo(lecturas_Mdl.LecturasCatalogo);
                     if (!_lecturasCRepository.CreateList(lecturasCatalogo))
                     {
@@ -86,7 +81,6 @@ namespace AppAPITecnipesaConnect.Applicacion.UseCase
                     }
                 }
 
-                _logger.Information("Proceso de lectura completado exitosamente para Folio: {Folio}", lecturas_Mdl.Proceso.FOL_Folio);
                 return true;
             }
             catch (Exception ex)

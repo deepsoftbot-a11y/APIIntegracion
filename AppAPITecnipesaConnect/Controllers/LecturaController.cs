@@ -43,8 +43,6 @@ namespace AppAPITecnipesaConnect.Controllers
         {
             try
             {
-                _logger.Information("Iniciando proceso de agregar lecturas. Cantidad: {CantidadLecturas}", lecturas_Mdl?.Count ?? 0);
-
                 if (!ModelState.IsValid)
                 {
                     _logger.Warning("Modelo inválido al agregar lecturas");
@@ -53,7 +51,6 @@ namespace AppAPITecnipesaConnect.Controllers
 
                 foreach (var lectura in lecturas_Mdl)
                 {
-                    _logger.Debug("Procesando lectura con Folio: {Folio}", lectura.Proceso?.FOL_Folio);
                     var resultado = _readingAndProcess.Execute(lectura);
 
                     if (!resultado)
@@ -63,7 +60,6 @@ namespace AppAPITecnipesaConnect.Controllers
                     }
                 }
 
-                _logger.Information("Lecturas guardadas correctamente");
                 return Ok("Lectura guardada correctamente");
             }
             catch (Exception ex)

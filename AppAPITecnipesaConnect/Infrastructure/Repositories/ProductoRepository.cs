@@ -75,7 +75,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 }
 
                 // Buscar primero en RFID_TID
-                _logger.Debug("Buscando en tabla RFID_TID con parámetros proporcionados");
                 var tidResult = _context.RFID_TID
                     .Where(t =>
                         (dto.Producto == null || dto.Producto == "" || t.TID_Asignado.Contains(dto.Producto)) &&
@@ -102,8 +101,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                     return tidResult;
                 }
 
-                _logger.Debug("No se encontró resultado en RFID_TID, buscando en RFID_ARTICULO_EPC");
-
                 // Si no hay resultado en TID, buscar en RFID_ARTICULO_EPC
                 var epcQuery = _context.RFID_ARTICULO_EPC
                 .Where(a =>
@@ -117,7 +114,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 //Se propesa el parametro de fecha
                 if (dto.CAD != null)
                 {
-                    _logger.Debug("Aplicando filtro de fecha de caducidad: {CAD}", dto.CAD);
                     epcQuery = epcQuery.Where(a => a.EPC_Fec_Caducidad != null);
                 }
 
@@ -187,7 +183,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 }
 
                 // Buscar primero en RFID_TID
-                _logger.Debug("Buscando asíncronamente en tabla RFID_TID con parámetros proporcionados");
                 var tidResult = await _context.RFID_TID
                     .Where(t =>
                         (dto.Producto == null || dto.Producto == "" || t.TID_Asignado.Contains(dto.Producto)) &&
@@ -214,8 +209,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                     return tidResult;
                 }
 
-                _logger.Debug("No se encontró resultado en RFID_TID, buscando asíncronamente en RFID_ARTICULO_EPC");
-
                 // Si no hay resultado en TID, buscar en RFID_ARTICULO_EPC
                 var epcQuery = _context.RFID_ARTICULO_EPC
                     .Where(a =>
@@ -229,7 +222,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                 // Filtrar por fecha de caducidad si se proporciona
                 if (dto.CAD != null)
                 {
-                    _logger.Debug("Aplicando filtro de fecha de caducidad: {CAD}", dto.CAD);
                     epcQuery = epcQuery.Where(a => a.EPC_Fec_Caducidad != null);
                 }
 
@@ -401,19 +393,14 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
                     throw new Exception($"No se encontró el producto con ID {id}");
                 }
 
-                _logger.Debug("Producto encontrado para eliminación. EPCs: {CantidadEPCs}, TIDs: {CantidadTIDs}",
-                    producto.RFID_ARTICULO_EPC?.Count ?? 0, producto.RFID_TID?.Count ?? 0);
-
                 // Eliminar los registros relacionados primero
                 if (producto.RFID_ARTICULO_EPC != null)
                 {
-                    _logger.Debug("Eliminando {Cantidad} EPCs relacionados", producto.RFID_ARTICULO_EPC.Count);
                     _context.RFID_ARTICULO_EPC.RemoveRange(producto.RFID_ARTICULO_EPC);
                 }
 
                 if (producto.RFID_TID != null)
                 {
-                    _logger.Debug("Eliminando {Cantidad} TIDs relacionados", producto.RFID_TID.Count);
                     _context.RFID_TID.RemoveRange(producto.RFID_TID);
                 }
 
@@ -476,11 +463,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
         {
             try
             {
-                _logger.Debug("Verificando existencia de identificador en EPC: {Identificador}", identificador);
-
                 var existe = await _context.RFID_ARTICULO_EPC.AnyAsync(e => e.EPC_EPC == identificador);
-
-                _logger.Debug("Resultado de verificación EPC para identificador {Identificador}: {Existe}", identificador, existe);
 
                 return existe;
             }
@@ -495,11 +478,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
         {
             try
             {
-                _logger.Debug("Verificando existencia de identificador en TID: {Identificador}", identificador);
-
                 var existe = await _context.RFID_TID.AnyAsync(t => t.TID_Clave == identificador);
-
-                _logger.Debug("Resultado de verificación TID para identificador {Identificador}: {Existe}", identificador, existe);
 
                 return existe;
             }
@@ -514,11 +493,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
         {
             try
             {
-                _logger.Debug("Verificando existencia de clave de producto: {Clave}", clave);
-
                 var existe = await _context.RFID_ARTICULO.AnyAsync(p => p.ART_Clave == clave);
-
-                _logger.Debug("Resultado de verificación de clave de producto {Clave}: {Existe}", clave, existe);
 
                 return existe;
             }
@@ -563,11 +538,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
         {
             try
             {
-                _logger.Debug("Verificando existencia de identificador en EPC para producto: {Identificador}, Producto: {ProductoClave}", identificador, productoClave);
-
                 var existe = await _context.RFID_ARTICULO_EPC.AnyAsync(e => e.EPC_EPC == identificador && e.ART_Clave == productoClave);
-
-                _logger.Debug("Resultado de verificación EPC por producto para identificador {Identificador}: {Existe}", identificador, existe);
 
                 return existe;
             }
@@ -582,11 +553,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Repositories
         {
             try
             {
-                _logger.Debug("Verificando existencia de identificador en TID para producto: {Identificador}, Producto: {ProductoClave}", identificador, productoClave);
-
                 var existe = await _context.RFID_TID.AnyAsync(t => t.TID_Clave == identificador && t.TID_Asignado == productoClave);
-
-                _logger.Debug("Resultado de verificación TID por producto para identificador {Identificador}: {Existe}", identificador, existe);
 
                 return existe;
             }

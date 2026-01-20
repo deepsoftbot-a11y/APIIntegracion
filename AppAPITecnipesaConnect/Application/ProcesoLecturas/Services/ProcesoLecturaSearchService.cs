@@ -43,8 +43,6 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
         /// <returns>El proceso encontrado o null si no existe</returns>
         public RFID_FOLIO_LECTURAS FindByCriteria(UpdateProcesoLecturaEstatusDto dto)
         {
-            _logger.Debug("Buscando proceso de lectura con ID: {ID_Lectura}", dto.ID_Lectura);
-
             // Primero intentar buscar por ID específico
             var procesoLectura = FindById(dto.ID_Lectura);
 
@@ -66,20 +64,10 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
         {
             if (string.IsNullOrWhiteSpace(idLectura))
             {
-                _logger.Debug("ID de lectura es null o vacío");
                 return null;
             }
 
             var proceso = _repository.ReadByidLectura(idLectura);
-
-            if (proceso != null)
-            {
-                _logger.Debug("Proceso encontrado por ID: {ID_Lectura}", idLectura);
-            }
-            else
-            {
-                _logger.Debug("No se encontró proceso con ID: {ID_Lectura}", idLectura);
-            }
 
             return proceso;
         }
@@ -91,11 +79,7 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
         /// <returns>Lista de procesos en la ubicación</returns>
         public List<RFID_FOLIO_LECTURAS> FindByLocation(Ubicaciones_mdl ubicacion)
         {
-            _logger.Debug("Buscando procesos por ubicación: {@Ubicacion}", ubicacion);
-
             var procesos = _repository.ReadByUbicacion(ubicacion);
-
-            _logger.Debug("Procesos encontrados en ubicación: {Cantidad}", procesos?.Count ?? 0);
 
             return procesos ?? new List<RFID_FOLIO_LECTURAS>();
         }
@@ -107,11 +91,7 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
         /// <returns>Lista de procesos activos</returns>
         public List<RFID_FOLIO_LECTURAS> GetActiveProcessesByLocation(Ubicaciones_mdl ubicacion)
         {
-            _logger.Debug("Buscando procesos activos por ubicación: {@Ubicacion}", ubicacion);
-
             var procesosActivos = _repository.ReadByUbicacionActivos(ubicacion);
-
-            _logger.Debug("Procesos activos encontrados: {Cantidad}", procesosActivos?.Count ?? 0);
 
             return procesosActivos ?? new List<RFID_FOLIO_LECTURAS>();
         }
@@ -125,8 +105,6 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
         {
             var todosLosProcesos = FindByLocation(ubicacion);
             var procesosNoFinalizados = todosLosProcesos.Where(p => p.FOL_Estatus != ProcesoEstatus.Finalizado).ToList();
-
-            _logger.Debug("Procesos no finalizados encontrados: {Cantidad}", procesosNoFinalizados.Count);
 
             return procesosNoFinalizados;
         }
@@ -145,12 +123,8 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
                 Zona = dto.Zona
             };
 
-            _logger.Debug("Buscando proceso por ubicación: {@Ubicacion}", ubicacion);
-
             var procesos = FindByLocation(ubicacion);
             var cantidadProcesos = procesos.Count;
-
-            _logger.Debug("Procesos encontrados en ubicación: {Cantidad}", cantidadProcesos);
 
             switch (cantidadProcesos)
             {
@@ -168,7 +142,6 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
 
                     // Actualizar el ID en el DTO para usar el proceso encontrado
                     dto.ID_Lectura = proceso.FOL_Folio;
-                    _logger.Debug("Proceso encontrado por ubicación: {@Proceso}", proceso);
                     return proceso;
 
                 default:
@@ -179,7 +152,6 @@ namespace AppAPITecnipesaConnect.Application.ProcesoLecturas.Services
                     {
                         var procesoActivo = procesosNoFinalizados.First();
                         dto.ID_Lectura = procesoActivo.FOL_Folio;
-                        _logger.Debug("Proceso activo encontrado por ubicación: {@Proceso}", procesoActivo);
                         return procesoActivo;
                     }
 

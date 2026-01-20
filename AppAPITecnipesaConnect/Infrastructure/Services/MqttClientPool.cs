@@ -34,9 +34,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-            _logger.Information("Inicializando MqttClientPool - Host: {Host}, Port: {Port}, UseWebSocket: {UseWebSocket}",
-                host, port, useWebSocket);
-
             var factory = new MqttFactory();
             _mqttClient = factory.CreateMqttClient();
 
@@ -104,7 +101,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                     return;
 
                 _lastReconnectAttempt = DateTime.UtcNow;
-                _logger.Debug("Intentando reconectar al broker MQTT...");
 
                 await _mqttClient.ConnectAsync(_options);
 
@@ -131,7 +127,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                 if (_mqttClient.IsConnected)
                     return true;
 
-                _logger.Debug("Conectando al broker MQTT...");
                 await _mqttClient.ConnectAsync(_options, cancellationToken);
                 _logger.Information("Conectado al broker MQTT exitosamente");
 
@@ -174,7 +169,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
 
                 if (result.IsSuccess)
                 {
-                    _logger.Debug("Mensaje publicado exitosamente en topic: {Topic}", topic);
                     return true;
                 }
                 else
@@ -206,7 +200,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                     _mqttClient.DisconnectAsync().GetAwaiter().GetResult();
                 }
                 _mqttClient?.Dispose();
-                _logger.Information("MqttClientPool disposed correctamente");
             }
             catch (Exception ex)
             {

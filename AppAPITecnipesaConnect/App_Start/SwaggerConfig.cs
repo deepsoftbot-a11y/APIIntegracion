@@ -20,7 +20,7 @@ namespace AppAPITecnipesaConnect
                 .EnableSwagger(c =>
                     {
                         c.SingleApiVersion("v1", "API de Tecnipesa Connect")
-                            .Description("Versión 1.0.9");
+                            .Description("Versión 1.0.10");
 
                         c.IncludeXmlComments(GetXmlCommentsPath());
                         c.DescribeAllEnumsAsStrings();

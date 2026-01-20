@@ -24,8 +24,6 @@ namespace AppAPITecnipesaConnect.Applicacion.Usuarios
         {
             try
             {
-                _logger.Information("Iniciando obtención de todos los usuarios desde la base de datos");
-
                 var usuarios = _usuarioRepository.GetAll();
 
                 if (usuarios == null)
@@ -34,12 +32,9 @@ namespace AppAPITecnipesaConnect.Applicacion.Usuarios
                     throw new Exception("No se encontraron usuarios.");
                 }
 
-                _logger.Debug("Obtenidos {Cantidad} usuarios de la base de datos", usuarios?.Count ?? 0);
-
                 // Se mapean los usuarios
                 var allUsuarios = _mapUsuarios.CombinarLista(usuarios);
 
-                _logger.Information("Mapeo completado. Total usuarios mapeados: {Cantidad}", allUsuarios?.Count ?? 0);
                 return allUsuarios;
             }
             catch (Exception ex)

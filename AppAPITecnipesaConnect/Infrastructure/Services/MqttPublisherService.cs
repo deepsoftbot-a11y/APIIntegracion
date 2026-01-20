@@ -84,8 +84,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
             try
             {
                 serializedPayload = JsonSerializer.Serialize(payload);
-                _logger.Debug("Publicando mensaje en topic {Topic} (Circuit State: {State})",
-                    topic, _circuitBreaker.State);
 
                 // Ejecutar con circuit breaker y timeout
                 var result = await _circuitBreaker.ExecuteAsync(async () =>

@@ -24,8 +24,6 @@ namespace AppAPITecnipesaConnect.Applicacion.Ubicaciones
         {
             try
             {
-                _logger.Information("Iniciando obtención de todas las zonas desde la base de datos");
-
                 var zonas = _zonaRepository.GetAll();
 
                 if (zonas == null)
@@ -34,11 +32,8 @@ namespace AppAPITecnipesaConnect.Applicacion.Ubicaciones
                     throw new Exception("No se encontraron ubicaciones.");
                 }
 
-                _logger.Debug("Obtenidas {Cantidad} zonas de la base de datos", zonas?.Count ?? 0);
-
                 var zonasMapeadas = _mapZonas.CombinarLista(zonas);
 
-                _logger.Information("Mapeo completado. Total zonas mapeadas: {Cantidad}", zonasMapeadas?.Count ?? 0);
                 return zonasMapeadas;
             }
             catch (Exception ex)

@@ -46,8 +46,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
 
                 if (healthStatus.IsHealthy)
                 {
-                    _logger.Debug("MQTT Health Check: SALUDABLE - Conexión: {Connected}, Circuit: {Circuit}",
-                        healthStatus.IsConnected, healthStatus.CircuitState);
                 }
                 else
                 {

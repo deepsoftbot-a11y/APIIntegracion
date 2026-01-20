@@ -14,8 +14,6 @@ namespace AppAPITecnipesaConnect.Domain.Lecturas.Mapper
         {
             try
             {
-                _logger.Debug("Clonando esperado con ID: {Id}", obj?.ESP_IDE ?? "N/A");
-
                 var esperado = new RFID_ESPERADO
                 {
                     ESP_Cantidad = obj.ESP_Cantidad,
@@ -29,7 +27,6 @@ namespace AppAPITecnipesaConnect.Domain.Lecturas.Mapper
                     ESP_Dato2 = obj.ESP_Dato2
                 };
 
-                _logger.Debug("Esperado clonado exitosamente");
                 return esperado;
             }
             catch (Exception ex)

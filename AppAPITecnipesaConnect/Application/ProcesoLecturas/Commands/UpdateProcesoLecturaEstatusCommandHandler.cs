@@ -59,7 +59,6 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
             try
             {
                 _logger.Information("Iniciando actualización de estatus para proceso de lectura: {ID_Lectura}", request.Dto.ID_Lectura);
-                _logger.Debug("Datos recibidos en request.Dto: {@Dto}", request.Dto);
 
                 List<string> errores = new List<string>();
                 List<string> warnings = new List<string>();
@@ -134,7 +133,6 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
             };
 
             var procesosActivos = _searchService.GetActiveProcessesByLocation(ubicacion);
-            _logger.Debug("Procesos activos encontrados para la ubicación: {@Ubicacion}, {@ProcesosActivos}", ubicacion, procesosActivos);
 
             var otrosProcesosActivos = procesosActivos.Where(x => x.FOL_Folio != idLectura).ToList();
 
@@ -167,13 +165,8 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
                 }
             }
 
-            _logger.Debug("Actualizando estatus del proceso de lectura. Estado anterior: {EstadoAnterior}, Nuevo estado: {NuevoEstado}",
-                procesoLectura.FOL_Estatus, request.Dto.Estado_Lectura);
-
             procesoLectura.FOL_Estatus = request.Dto.Estado_Lectura ?? 0;
             var resultado = _procesoLecturasRepository.Update(procesoLectura);
-
-            _logger.Debug("Resultado de actualización en repositorio: {Resultado}", resultado);
 
             if (!resultado)
             {
@@ -199,11 +192,8 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
                 (request.Dto.Verde.HasValue && request.Dto.Verde.Value >= -1) ||
                 (request.Dto.Azul.HasValue && request.Dto.Azul.Value >= -1);
 
-            _logger.Debug("PermisoBaliza: {PermisoBaliza}, RequiereBaliza: {RequiereBaliza}", procesoLectura.FOL_ControlBaliza, requiereBaliza);
-
             if (!requiereBaliza)
             {
-                _logger.Debug("No se requiere baliza de control para el ID: {ID_Lectura}", request.Dto.ID_Lectura);
                 return new ResultDto { Success = true, Message = "No se requiere baliza de control" };
             }
 
@@ -215,8 +205,6 @@ namespace AppAPITecnipesaConnect.Applicacion.ProcesoLecturas.Commands
                 Verde = request.Dto.Verde,
                 Azul = request.Dto.Azul
             };
-
-            _logger.Debug("Datos para ControlBalizaDto: {@ControlBalizaDto}", controlBalizaDto);
 
             if (!procesoLectura.FOL_ControlBaliza)
             {

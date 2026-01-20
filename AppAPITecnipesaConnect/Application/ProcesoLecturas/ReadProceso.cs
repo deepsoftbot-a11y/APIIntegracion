@@ -36,8 +36,6 @@ namespace AppAPITecnipesaConnect.Applicacion.Lecturas
                     return new List<ProcesosLecturas_mdl>();
                 }
 
-                _logger.Debug("Encontrados {Cantidad} procesos de lectura para la ubicación especificada", procesosLectura.Count);
-
                 // Se mapean los procesos de lectura
                 var procesosLecturaMapped = _mapProcesoLectura.CombinarLista(procesosLectura);
 
@@ -74,8 +72,6 @@ namespace AppAPITecnipesaConnect.Applicacion.Lecturas
                     _logger.Error(errorMsg);
                     throw new Exception(errorMsg);
                 }
-
-                _logger.Debug("Encontrado proceso de lectura activo para la ubicación especificada");
 
                 // Se mapean los procesos de lectura
                 var procesosLecturaMapped = _mapProcesoLectura.CombinarLista(procesosLectura);

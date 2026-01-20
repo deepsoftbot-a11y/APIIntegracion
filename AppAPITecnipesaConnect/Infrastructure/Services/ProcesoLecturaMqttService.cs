@@ -116,9 +116,6 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                     .Distinct()
                     .ToList();
 
-                _logger.Debug("Obtenidas {Count} direcciones MAC para ubicación - Instalación: {Instalacion}, Almacén: {Almacen}, Zona: {Zona}",
-                    macAddresses.Count, instalacion, almacen, zona);
-
                 return macAddresses;
             }
             catch (Exception ex)
@@ -136,11 +133,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                 var reader = CrearReaderDto(macAddress);
                 var topic = $"{macAddress}/InfoProcess";
 
-                _logger.Debug("Intentando publicar en MQTT: {Topic}, Payload: {@Payload}", topic, reader);
-
                 var publicado = await _mqttPublisherService.PublishAsync(topic, reader);
-
-                _logger.Debug("Resultado de publicación MQTT: {Publicado} MAC: {MacAddress} Folio: {Folio}", publicado, macAddress, folio);
 
                 return publicado;
             }
@@ -158,11 +151,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
                 var reader = CrearReaderDto(macAddress);
                 var topic = $"{macAddress}/InfoProcess";
 
-                _logger.Debug("Intentando publicar desactivación en MQTT: {Topic}, Payload: {@Payload}", topic, reader);
-
                 var publicado = await _mqttPublisherService.PublishAsync(topic, reader);
-
-                _logger.Debug("Resultado de publicación MQTT de desactivación: {Publicado} MAC: {MacAddress} Folio: {Folio}", publicado, macAddress, folio);
 
                 return publicado;
             }
@@ -271,11 +260,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Services
             {
                 var topic = $"{macAddress}/Lights";
 
-                _logger.Debug("Intentando publicar control de baliza en MQTT: {Topic}, Payload: {@Payload}", topic, controlBaliza);
-
                 var publicado = await _mqttPublisherService.PublishAsync(topic, controlBaliza);
-
-                _logger.Debug("Resultado de publicación MQTT de control de baliza: {Publicado} MAC: {MacAddress}", publicado, macAddress);
 
                 return publicado;
             }
