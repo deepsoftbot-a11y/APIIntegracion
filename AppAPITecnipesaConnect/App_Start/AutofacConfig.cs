@@ -1,6 +1,8 @@
 ﻿using AppAPITecnipesaConnect.Applicacion.Lecturas;
 using AppAPITecnipesaConnect.Applicacion.Ubicaciones;
 using AppAPITecnipesaConnect.Applicacion.UseCase;
+using AppAPITecnipesaConnect.Application.Lecturas;
+using AppAPITecnipesaConnect.Domain.Lecturas.Interfaces;
 using AppAPITecnipesaConnect.Applicacion.Usuarios;
 using AppAPITecnipesaConnect.Application.Esperados.Commands.CreateEsperados;
 using AppAPITecnipesaConnect.Application.Esperados.Queries.GetEsperadoById;
@@ -11,6 +13,7 @@ using AppAPITecnipesaConnect.Domain.Esperados.Interfaces;
 using AppAPITecnipesaConnect.Domain.IRepository;
 using AppAPITecnipesaConnect.Domain.Lecturas.Mapper;
 using AppAPITecnipesaConnect.Domain.Lecturas.Services;
+using AppAPITecnipesaConnect.Domain.Lector.Interfaces;
 using AppAPITecnipesaConnect.Domain.Mapa.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Interfaces;
 using AppAPITecnipesaConnect.Domain.ProcesoLecturas.Mapper;
@@ -25,6 +28,7 @@ using AppAPITecnipesaConnect.Infrastructure.Lecturas;
 using AppAPITecnipesaConnect.Infrastructure.Repositories;
 using AppAPITecnipesaConnect.Infrastructure.Services;
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
+using System.Net.Http;
 using AppAPITecnipesaConnect.Infrastructure.Ubicaciones;
 using AppAPITecnipesaConnect.Infrastructure.Usuarios;
 using Autofac;
@@ -105,6 +109,7 @@ namespace AppAPITecnipesaConnect
             builder.RegisterType<LecturasTagRepository>().As<ITRepository<RFID_LECTURAS>>().InstancePerLifetimeScope();
             builder.RegisterType<UbicacionRepository>().As<IUbicacionRepository>().InstancePerLifetimeScope();
             builder.RegisterType<MapaRepository>().As<IMapaRepository>().InstancePerLifetimeScope();
+            builder.RegisterType<LectorRepository>().As<ILectorRepository>().InstancePerLifetimeScope();
 
             // Contexto de base de datos
             builder.RegisterType<BD_TCEntities>().AsSelf().InstancePerLifetimeScope();
@@ -124,6 +129,12 @@ namespace AppAPITecnipesaConnect
             builder.RegisterType<ReadProceso>().AsSelf().InstancePerLifetimeScope();
             builder.RegisterType<ReadFaltantes>().AsSelf().InstancePerLifetimeScope();
             builder.RegisterType<CalcularFaltantes>().AsSelf().InstancePerLifetimeScope();
+
+            // Notificación post-persistencia de lecturas
+            builder.Register(_ => new HttpClient { Timeout = System.TimeSpan.FromSeconds(10) })
+                .AsSelf().SingleInstance();
+            builder.RegisterType<LecturasHttpReporter>().As<ILecturasHttpReporter>().InstancePerLifetimeScope();
+            builder.RegisterType<LecturasPersistadasNotifier>().AsSelf().InstancePerLifetimeScope();
             // Registrar Validadores de manera genérica
             builder.RegisterAssemblyTypes(assemblies)
                 .Where(t => t.IsClosedTypeOf(typeof(IValidator<>)))

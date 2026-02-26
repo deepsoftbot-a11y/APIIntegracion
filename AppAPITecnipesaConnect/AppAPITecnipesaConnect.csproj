@@ -308,6 +308,7 @@
     <Compile Include="Application\Esperados\Queries\VerificarDuplicados\VerificarDuplicadosEsperadosQuery.cs" />
     <Compile Include="Application\Esperados\Queries\VerificarFolios\IVerificarFoliosExistentesQuery.cs" />
     <Compile Include="Application\Esperados\Queries\VerificarFolios\VerificarFoliosExistentesQuery.cs" />
+    <Compile Include="Application\Lecturas\LecturasPersistadasNotifier.cs" />
     <Compile Include="Application\ProcesoLecturas\Commands\CreateProcesoLecturaCommand.cs" />
     <Compile Include="Application\ProcesoLecturas\Commands\CreateProcesoLecturaCommandHandler.cs" />
     <Compile Include="Application\ProcesoLecturas\ReadFaltantes.cs" />
@@ -340,7 +341,9 @@
     <Compile Include="Domain\Esperados\Interfaces\IEsperadosRepository.cs" />
     <Compile Include="Domain\Esperados\Mappers\EsperadoMapper.cs" />
     <Compile Include="Domain\Esperados\Validators\EsperadoValidator.cs" />
+    <Compile Include="Domain\Lecturas\Interfaces\IFaltantesHttpReporter.cs" />
     <Compile Include="Domain\Lecturas\Services\CalcularFaltantes.cs" />
+    <Compile Include="Domain\Lector\Interfaces\ILectorRepository.cs" />
     <Compile Include="Domain\Mapa\Interfaces\IMapaRepository.cs" />
     <Compile Include="Domain\ProcesoLecturas\DTOs\ControlBalizaDto.cs" />
     <Compile Include="Domain\ProcesoLecturas\DTOs\ProcesoLecturaPorIdUbicacionDto.cs" />
@@ -357,6 +360,8 @@
     <Compile Include="Domain\Lecturas\Models\LecturasCatalogo_mdl.cs" />
     <Compile Include="Domain\Lecturas\Models\LecturasTag_mdl.cs" />
     <Compile Include="Domain\Lecturas\Models\Lecturas_mdl.cs" />
+    <Compile Include="Domain\Lecturas\Models\ReporteProductoDto.cs" />
+    <Compile Include="Domain\Lecturas\Models\ReporteTagsDto.cs" />
     <Compile Include="Domain\ProcesoLecturas\Interfaces\IProcesoLecturasRepository.cs" />
     <Compile Include="Domain\ProcesoLecturas\Mapper\MapEsperado.cs" />
     <Compile Include="Domain\ProcesoLecturas\Mapper\MapProcesoLectura.cs" />
@@ -390,6 +395,7 @@
     <Compile Include="Infrastructure\Lecturas\LecturasTagRepository.cs" />
     <Compile Include="Infrastructure\ProcesoLecturas\ProcesoLecturasRepository.cs" />
     <Compile Include="Infrastructure\Repositories\EsperadosRepository.cs" />
+    <Compile Include="Infrastructure\Repositories\LectorRepository.cs" />
     <Compile Include="Infrastructure\Repositories\MapaRepository.cs" />
     <Compile Include="Infrastructure\Repositories\ProductoRepository.cs" />
     <Compile Include="Infrastructure\Services\BBDD\BD_TC.Context.cs">
@@ -485,6 +491,7 @@
     <Compile Include="Infrastructure\Services\BBDD\SEG_USUARIOS.cs">
       <DependentUpon>BD_TC.tt</DependentUpon>
     </Compile>
+    <Compile Include="Infrastructure\Services\FaltantesHttpReporter.cs" />
     <Compile Include="Infrastructure\Services\MqttCircuitBreaker.cs" />
     <Compile Include="Infrastructure\Services\MqttClientPool.cs" />
     <Compile Include="Infrastructure\Services\MqttHealthCheckService.cs" />
@@ -528,7 +535,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Application\Lecturas\" />
     <Folder Include="App_Data\" />
     <Folder Include="Data\" />
     <Folder Include="Domain\Ubicaciones\IRespository\" />

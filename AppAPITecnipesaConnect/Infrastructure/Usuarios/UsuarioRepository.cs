@@ -2,6 +2,7 @@
 using AppAPITecnipesaConnect.Infrastructure.Services.BBDD;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 
 namespace AppAPITecnipesaConnect.Infrastructure.Usuarios
@@ -33,7 +34,7 @@ namespace AppAPITecnipesaConnect.Infrastructure.Usuarios
         {
             try
             {
-                return _context.SEG_USUARIOS.ToList();
+                return _context.SEG_USUARIOS.Include(u => u.SEG_ROLES).ToList();
             }
             catch (Exception ex)
             {
